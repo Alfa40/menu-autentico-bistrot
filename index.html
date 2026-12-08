@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Aggiunta alla schermata Home dell'iPhone si apre come una app, senza le barre di Safari -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Menu drink</title>
+<!-- Carattere: Times New Roman, già presente su iPhone e PC (vedi CREDITI.md).
+     Playball (SIL Open Font License) per "Bistrot" sulla copertina. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playball&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Copertina: pelle nera (immagine fatta dall'AI sul PC) e scritte in oro ---------- */
+  .copertina {
+    /* il colore si vede solo finché l'immagine della pelle non è caricata */
+    background: #14110f url(immagini/pelle-copertina.jpg) center / cover no-repeat;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .copertina .bordi { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* bordi più scuri, soprattutto lontano dalla lampada (in basso a destra) */
+  .copertina .bordi { background: radial-gradient(ellipse 120% 95% at 36% 30%, rgba(0,0,0,0) 40%, rgba(0,0,0,.72) 100%); }
+  /* "AUTENTICO" grande, sotto la linea d'oro e "Bistrot" più piccolo, tutto centrato */
+  .copertina .scritte { position: relative; z-index: 0; text-align: center; padding: 0 6vw; }
+  /* alone scuro morbido dietro le scritte: le squame del coccodrillo non disturbano la lettura */
+  .copertina .scritte::before {
+    content: ""; position: absolute; left: -10%; right: -10%; top: -45%; bottom: -45%; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,.62), rgba(0,0,0,.35) 55%, rgba(0,0,0,0) 100%);
+  }
+  /* Scritte della copertina (8/12 sera): scritte a mano (Playball) in oro vero incastonato nella pelle.
+     L'oro è un'immagine fatta dall'AI sul PC (immagini/oro-scritte.jpg, oro puro lucido con riflessi) con sopra una
+     lucidatura; il filtro SVG #incastro (in paginaCopertina), senza contorno, dà l'ombra interna in alto,
+     la luce in basso e il rilievo del metallo con la luce da in alto a destra. */
+  .copertina .oro-vero {
+    /* oro in fondo all'incisione: più scuro e caldo, così si stacca dal marmo chiaro */
+    background: linear-gradient(165deg, rgba(90,52,8,.3) 0%, rgba(90,52,8,.42) 100%),
+      #A87A2C url(immagini/oro-scritte.jpg) center / 260px;
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    /* lettere appena più spesse (8/12 sera): il contorno è trasparente ma fa parte della scritta, quindi prende lo stesso
+       oro (con background-clip: text) e non si vede nessuna linea */
+    -webkit-text-stroke: .022em transparent;
+    filter: url(#incastro);
+  }
+  /* "Bistrot" è in prospettiva: il filtro va sul contenitore, altrimenti la scritta viene sfocata */
+  .copertina .sotto.oro-vero { filter: none; }
+  .copertina .prospettiva { filter: url(#incastro); }
+
+  /* Targa (8/12 sera, idea del proprietario: come le targhe delle vie di Milano): lastra di marmo bianco con venature
+     d'oro (immagini/marmo-targa.jpg, fatta dall'AI sul PC) posata sulla pelle; bordi smussati (luce sul bordo alto e
+     destro, ombra su quelli bassi), ombra sulla pelle verso il basso a sinistra (luce da in alto a destra).
+*/
+  .copertina .scritte.targa {
+    width: min(86vw, 520px); box-sizing: border-box; padding: 3.6vh 5vw 4vh; border-radius: 3px;
+    /* velo chiaro al centro: le venature si calmano dove ci sono le scritte */
+    background: radial-gradient(ellipse 66% 64% at 50% 48%, rgba(246,243,238,.78), rgba(246,243,238,.4) 62%, rgba(246,243,238,0) 100%),
+      linear-gradient(155deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,0) 38%, rgba(0,0,0,0) 62%, rgba(60,45,30,.14) 100%),
+      #EEE9E1 url(immagini/marmo-targa.jpg) 30% 40% / 150%;
+    box-shadow: inset 0 2px 1px rgba(255,255,255,.75), inset -2px 0 1px rgba(255,255,255,.45),
+      inset 0 -2px 2px rgba(60,45,30,.35), inset 2px 0 2px rgba(60,45,30,.25),
+      0 1px 0 rgba(0,0,0,.7), -7px 12px 22px rgba(0,0,0,.8), -2px 4px 6px rgba(0,0,0,.65);
+  }
+  .copertina .scritte.targa::before { display: none; }
+  /* sulla targa le scritte restano come prima (scelta del proprietario 8/12 sera): oro puro incastonato senza contorno, stesse
+     misure, "Bistrot" in prospettiva; anche la linea resta com'era */
+  /* linea d'oro tra le due scritte: filo che sfuma alle estremità, piccolo rombo al centro; larga quanto AUTENTICO */
+  .copertina .filetto { position: relative; height: 12px; margin: 1.6vh 0 .4vh; }
+  .copertina .filetto::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
+    /* piccolo spazio vuoto intorno al rombo, così il rombo si stacca dal filo */
+    background: linear-gradient(90deg, rgba(212,174,96,0), rgba(222,188,112,.9) 30%,
+      rgba(222,188,112,.9) calc(50% - 10px), rgba(222,188,112,0) calc(50% - 10px),
+      rgba(222,188,112,0) calc(50% + 10px), rgba(222,188,112,.9) calc(50% + 10px),
+      rgba(222,188,112,.9) 70%, rgba(212,174,96,0));
+  }
+  .copertina .filetto::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px;
+    transform: rotate(45deg); background: linear-gradient(135deg, #F1DFAA, #C9994A 55%, #8E6629);
+  }
+  /* Oro della copertina, lucido ma morbido: passaggi chiaro/scuro come il metallo (senza punti bianchi),
+     filo di luce leggero sopra, bordo scuro delicato sotto e ombra morbida */
+  .oro {
+    background: linear-gradient(180deg, #F1DFAA 0%, #E4C478 18%, #D0A656 34%, #A97C34 48%, #916829 54%,
+      #B98B3D 64%, #DFBF78 78%, #ECD59C 86%, #C69A4A 94%, #977030 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 -1px 0 rgba(255,245,215,.16)) drop-shadow(0 1px 0 rgba(70,42,8,.6)) drop-shadow(0 2px 3px rgba(0,0,0,.55));
+  }
+  /* Nomi, prezzi e titoli delle pagine: il colore di spicco della pagina (--spicco, diverso per ogni sfondo) reso
+     lucido in modo morbido: riflesso più chiaro in alto, ombra leggera in mezzo, tutto dello stesso colore.
+     Il riflesso si ripete riga per riga (1lh = altezza di una riga). Senza color-mix resta il colore pieno. */
+  @supports (background-image: linear-gradient(color-mix(in srgb, red 50%, white), red)) {
+    .pagina:not(.copertina) .nome, .pagina:not(.copertina) .prezzo, .pagina:not(.copertina) .intestazione {
+      background-image: linear-gradient(180deg,
+        color-mix(in srgb, var(--spicco, var(--testo)) 68%, #fff) 0%,
+        var(--spicco, var(--testo)) 32%,
+        color-mix(in srgb, var(--spicco, var(--testo)) 80%, #000) 52%,
+        var(--spicco, var(--testo)) 70%,
+        color-mix(in srgb, var(--spicco, var(--testo)) 82%, #fff) 86%,
+        color-mix(in srgb, var(--spicco, var(--testo)) 88%, #000) 100%);
+      background-size: 100% 100%; background-size: 100% 1lh; background-repeat: repeat-y;
+      -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 0 rgba(0,0,0,.25));
+    }
+    .pagina:not(.copertina):not([data-scuro="1"]) .nome, .pagina:not(.copertina):not([data-scuro="1"]) .prezzo,
+    .pagina:not(.copertina):not([data-scuro="1"]) .intestazione { filter: drop-shadow(0 1px 0 rgba(255,250,235,.25)); }
+  }
+  /* Luce satinata sulle pagine colorate, come carta lucida: leggera, in alto, dietro ai drink */
+  .pagina:not(.copertina)::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse 120% 55% at 28% 0%, rgba(255,255,255,.07), rgba(255,255,255,0) 62%),
+      linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.03) 48%, rgba(255,255,255,0) 62%);
+  }
+  @media print { .pagina::before { display: none; } }
+  .copertina .sopra {
+    /* "AUTENTICO" in stampatello maiuscolo spaziato, Times grassetto (scelta del proprietario 8/12 sera, preferito a
+       Cinzel, Marcellus e Montserrat); "Bistrot" resta a mano */
+    display: block; font: 700 clamp(1.7rem, 9.2vw, 3.6rem) / 1.25 var(--serif); letter-spacing: .24em;
+    padding-left: .24em; /* compensa la spaziatura dopo l'ultima lettera: la parola resta centrata */
+    text-transform: uppercase;
+  }
+  /* "Bistrot" in prospettiva, centrato: gira intorno al suo centro, la B più vicina e il resto che sale verso destra */
+  .copertina .prospettiva { perspective: 520px; }
+  .copertina .sotto {
+    display: inline-block; font: 400 clamp(2.6rem, 16vw, 6rem) / 1.15 "Playball", "Snell Roundhand", "Apple Chancery", cursive;
+    padding: 0 .12em .1em; transform-origin: 50% 60%;
+    transform: rotateZ(-10deg) rotateY(34deg);
+  }
+  .copertina .scorri {
+    position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 9vh); width: 34px; height: 34px;
+    margin-left: -17px; color: #E0C27E; opacity: .65; animation: spingi 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 4px rgba(0,0,0,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.9));
+  }
+  @keyframes spingi { 0%, 100% { transform: translateX(0); opacity: .7; } 50% { transform: translateX(7px); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .copertina .scorri { animation: none; } }
+  :root {
+    --serif: "Times New Roman", Times, serif;
+    --sans: "Times New Roman", Times, serif;
+  }
+  * { box-sizing: border-box; }
+  /* Niente funzioni del browser: zoom con il doppio tocco, selezione e lente tenendo premuto, menu delle immagini.
+     Si può selezionare solo dentro i campi in cui si scrive. */
+  html { -webkit-text-size-adjust: 100%; }
+  * { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  img { -webkit-user-drag: none; }
+  html, body { margin: 0; height: 100%; background: #1f1d1b; overflow: hidden; }
+  body { font-family: var(--sans); -webkit-tap-highlight-color: transparent; }
+
+  /* Pagine affiancate: si scorre con il dito da una all'altra */
+  .pagine {
+    display: flex; height: 100vh; height: 100dvh;
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .pagine::-webkit-scrollbar { display: none; }
+  .pagina {
+    position: relative; flex: 0 0 100%; height: 100%;
+    scroll-snap-align: start; scroll-snap-stop: always;
+    overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
+    color: var(--testo); transition: background-color .3s;
+  }
+  .pagina::-webkit-scrollbar { display: none; }
+  /* Contenuto su tutta l'altezza della pagina; se i drink sono tanti, la pagina scorre */
+  .contenuto {
+    min-height: 100%; display: flex; flex-direction: column; justify-content: center;
+    /* margini ai lati: 9% della larghezza (dal 8/12 sera, prima 5%) */
+    padding: calc(env(safe-area-inset-top) + 8vh) 9vw calc(env(safe-area-inset-bottom) + 9vh);
+  }
+  .intestazione {
+    position: absolute; top: calc(env(safe-area-inset-top) + 4vh); left: 9vw;
+    font-size: .7rem; letter-spacing: .34em; text-transform: uppercase; opacity: .85;
+    color: var(--spicco, var(--testo));
+  }
+  /* nome e prezzo nel colore "di spicco" abbinato allo sfondo (oro, ottone, cioccolato...) */
+  .nome, .prezzo { color: var(--spicco, var(--testo)); }
+  .etichetta-esempio {
+    position: absolute; top: calc(env(safe-area-inset-top) + 3.6vh); right: 9vw;
+    font-size: .62rem; letter-spacing: .2em; text-transform: uppercase;
+    border: 1px solid currentColor; padding: .25em .7em; border-radius: 99px; opacity: .55;
+  }
+
+  /* Foto grande della pagina */
+  .foto-pagina { width: 100%; height: 26vh; margin-bottom: 5vh; overflow: hidden; border-radius: 2px; flex: 0 0 auto; }
+  .foto-pagina img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+
+  /* Elenco dei drink della pagina */
+  /* I drink si distribuiscono su tutto lo spazio libero, con lo stesso spazio tra uno e l'altro */
+  .voci { display: grid; gap: 3.2vh 6vw; flex: 1 0 auto; align-content: space-evenly; }
+  .voci:empty { flex: 0 0 auto; }
+  .voce { position: relative; display: flex; gap: 16px; align-items: center; min-width: 0; }
+  .voce-testo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .45em; }
+  .riga-nome { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .txt { display: block; outline: none; white-space: pre-wrap; overflow-wrap: break-word; }
+  .txt:empty::before { content: attr(data-vuoto); opacity: .4; }
+  .nome {
+    font-family: var(--serif); font-weight: 600; line-height: 1.08; letter-spacing: .01em;
+    font-size: clamp(1.35rem, 5.6vw, 2.5rem); min-width: 0;
+  }
+  .descrizione { font-weight: 300; font-size: clamp(.82rem, 3.3vw, 1.05rem); line-height: 1.5; opacity: .92; }
+  /* Ricetta breve sotto la descrizione (ingredienti e dosi IBA): più piccola e più chiara */
+  .ricetta-menu { font-style: italic; font-size: clamp(.7rem, 2.8vw, .9rem); line-height: 1.4; opacity: .7; overflow-wrap: break-word; }
+  .modello-due-colonne .ricetta-menu { font-size: clamp(.66rem, 2.5vw, .84rem); }
+  .prezzo {
+    font-family: var(--serif); font-style: italic; font-weight: 500; white-space: nowrap;
+    font-size: clamp(1.1rem, 4.4vw, 1.7rem); flex: 0 0 auto;
+  }
+  .foto-box { flex: 0 0 auto; overflow: hidden; border-radius: 2px; aspect-ratio: 3 / 4; width: clamp(60px, 18vw, 120px); }
+  .foto-box img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  /* Foto senza sfondo (ritagliata sul PC): il drink sembra appoggiato sulla pagina. L'ombra è disegnata a
+     tratteggio di penna (come un disegno a china), luce da in alto a destra: l'ombra cade verso il basso a
+     sinistra, con linee dritte e marcate. Colore del testo della pagina. */
+  .foto-box.ritagliata { overflow: visible; border-radius: 0; position: relative; }
+  /* colori un po' più caldi e meno accesi: la foto si intona alla carta e al tratteggio */
+  .foto-box.ritagliata img.drink { position: relative; z-index: 1; object-fit: contain; object-position: center bottom;
+    filter: saturate(.93) contrast(.97) sepia(.05); }
+  /* luce e ombra morbide sul vetro (sotto il tratteggio): la foto prende la stessa luce delle ombre disegnate.
+     Solo dentro la sagoma del bicchiere (mask = la foto). Sfumature messe dal codice (disegnaOmbre). */
+  .foto-box.ritagliata .tono-vetro { position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: 100%;
+    pointer-events: none; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center bottom;
+    mask-position: center bottom; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  .foto-box.ritagliata .tono-vetro.luce { mix-blend-mode: screen; }
+  /* posizione e misure in pixel le mette il codice (disegnaOmbre), così il tratteggio ha la stessa fittezza ovunque */
+  .foto-box.ritagliata .ombra-penna { position: absolute; z-index: 0; color: currentColor; opacity: .85;
+    pointer-events: none; overflow: visible; }
+  /* disegno a matita e acquerello: ombra sul tavolo color grafite, più leggera; colori del disegno non attenuati */
+  .foto-box.ritagliata.a-matita .ombra-penna { color: #3a3532; opacity: .6; }
+  .foto-box.ritagliata.a-matita img.drink { filter: none; }
+  /* Ombra sul bicchiere: tratteggio che sale dalla base e quella della guarnizione (es. l'arancia), disegnati sopra la
+     foto ma solo dove c'è il bicchiere (la foto stessa fa da stampo, mask-image) */
+  .foto-box.ritagliata .ombra-vetro { position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: 100%;
+    color: #241d17; mix-blend-mode: multiply; opacity: .62; pointer-events: none;
+    -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center bottom; mask-position: center bottom;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  .vuota { border: 1px dashed currentColor; opacity: .5; display: flex; align-items: center; justify-content: center;
+           text-align: center; font-size: .7rem; letter-spacing: .08em; line-height: 1.4; padding: .5em; }
+
+  /* Modelli di pagina */
+  .modello-colonna .voci { grid-template-columns: 1fr; }
+  /* foto a destra del testo, come nel primo menu (si cambia per drink con "Foto di questo drink") */
+  .modello-colonna .voce { flex-direction: row-reverse; }
+  .modello-due-colonne .voci { grid-template-columns: 1fr 1fr; gap: 3.5vh 5vw; }
+  .modello-due-colonne .voce { flex-direction: column; align-items: stretch; gap: 8px; }
+  .modello-due-colonne .foto-box { width: 100%; aspect-ratio: 1 / 1; }
+  .modello-due-colonne .riga-nome { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .modello-due-colonne .nome { font-size: clamp(1.1rem, 4.6vw, 2rem); }
+  .modello-due-colonne .descrizione { font-size: clamp(.76rem, 3vw, .98rem); }
+  .modello-centrato .voci { grid-template-columns: 1fr; }
+  .modello-centrato .voce { flex-direction: column; text-align: center; gap: 10px; }
+  .modello-centrato .voce-testo { align-items: center; }
+  .modello-centrato .riga-nome { flex-direction: column; align-items: center; gap: 4px; }
+  .modello-centrato .descrizione { max-width: 34ch; }
+  .modello-centrato .foto-box { width: clamp(70px, 24vw, 140px); }
+  .foto-nessuna .foto-box, .foto-grande .foto-box { display: none; }
+
+  /* Un solo drink nella pagina: tutto più grande e centrato, qualunque sia il modello */
+  .una-voce .voce { flex-direction: column; text-align: center; gap: 4vh; }
+  .una-voce .voce-testo { align-items: center; gap: .8em; }
+  .una-voce .riga-nome { flex-direction: column; align-items: center; gap: 6px; }
+  .una-voce .foto-box { width: clamp(150px, 56vw, 340px); aspect-ratio: 3 / 4; }
+  .una-voce .nome { font-size: clamp(2rem, 8.4vw, 3.8rem); }
+  .una-voce .descrizione { font-size: clamp(.95rem, 3.8vw, 1.2rem); max-width: 30ch; }
+  .una-voce .prezzo { font-size: clamp(1.4rem, 5.6vw, 2.2rem); }
+
+  /* Allineamento usato da nome, prezzo e foto: --al (flex-start / center / flex-end) */
+  .modello-centrato .voce, .una-voce .voce { --al: center; }
+
+  /* Scelte del singolo drink: vincono sul modello della pagina */
+  .pagina .voce.vf-sinistra { flex-direction: row; align-items: center; }
+  .pagina .voce.vf-destra { flex-direction: row-reverse; align-items: center; }
+  .pagina .voce.vf-sopra { flex-direction: column; align-items: var(--al, flex-start); }
+  .pagina .voce.vf-sinistra .foto-box, .pagina .voce.vf-destra .foto-box {
+    display: flex; width: clamp(60px, 18vw, 120px); aspect-ratio: 3 / 4; }
+  .pagina .voce.vf-sopra .foto-box { display: flex; width: clamp(90px, 32vw, 180px); aspect-ratio: 3 / 4; }
+  .pagina.modello-due-colonne .voce.vf-sopra .foto-box { width: 100%; aspect-ratio: 1 / 1; }
+  .pagina.una-voce .voce.vf-sopra .foto-box { width: clamp(150px, 56vw, 340px); }
+  .pagina .voce.vf-sopra .voce-testo { align-self: stretch; }
+  .pagina .voce.vf-nessuna .foto-box { display: none; }
+  .pagina .voce.va-sinistra { --al: flex-start; text-align: left; }
+  .pagina .voce.va-centro { --al: center; text-align: center; }
+  .pagina .voce.va-destra { --al: flex-end; text-align: right; }
+  .pagina .voce.va-sinistra .voce-testo, .pagina .voce.va-centro .voce-testo,
+  .pagina .voce.va-destra .voce-testo { align-items: var(--al); }
+  .pagina .voce.vp-accanto .riga-nome {
+    flex-direction: row; align-items: baseline; justify-content: space-between; align-self: stretch; gap: 14px; }
+  .pagina .voce.vp-accanto.va-centro .riga-nome { justify-content: center; }
+  .pagina .voce.vp-accanto.va-destra .riga-nome { justify-content: flex-end; }
+  .pagina .voce.vp-sotto .riga-nome { flex-direction: column; align-items: var(--al, flex-start); gap: 2px; }
+  .pagina .voce.vp-fine .prezzo { align-self: var(--al, flex-start); }
+  /* Filo sottile tra nome e descrizione (tutti i drink): colore di spicco della pagina, lungo 2/3 della riga del nome,
+     sfuma verso la fine; segue l'allineamento del testo. Niente filo se la descrizione è vuota. */
+  .pagina .riga-nome {
+    --filo: var(--spicco, var(--testo));
+    padding-bottom: .55em; margin-bottom: .1em;
+    background: linear-gradient(90deg, var(--filo), transparent) left bottom / 66% 1px no-repeat;
+  }
+  .pagina.modello-centrato .riga-nome, .pagina.una-voce .riga-nome, .pagina .voce.va-centro .riga-nome {
+    background: linear-gradient(90deg, transparent, var(--filo) 30%, var(--filo) 70%, transparent) center bottom / 66% 1px no-repeat;
+  }
+  .pagina .voce.va-sinistra .riga-nome { background: linear-gradient(90deg, var(--filo), transparent) left bottom / 66% 1px no-repeat; }
+  .pagina .voce.va-destra .riga-nome { background: linear-gradient(270deg, var(--filo), transparent) right bottom / 66% 1px no-repeat; }
+  .pagina .riga-nome:has(+ .descrizione:empty) { background: none; padding-bottom: 0; margin-bottom: 0; }
+
+  /* Elementi spostabili (foto, nome, descrizione, prezzo) */
+  .parte { position: relative; }
+
+  /* Pagina vuota (nessun drink da mostrare) */
+  .avviso-vuoto { text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.4rem; opacity: .6; }
+
+  /* Comandi */
+  /* Scelta della lingua (solo nel menu dei clienti): un piccolo tasto in basso a destra con la lingua attuale;
+     toccandolo si aprono sopra le altre lingue */
+  .lingue {
+    position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 4vh - 14px); z-index: 12;
+    display: flex; flex-direction: column-reverse; gap: 4px; align-items: flex-end;
+  }
+  .lingue button {
+    border: 0; color: #24201c; font: 500 .7rem var(--sans, sans-serif); letter-spacing: .14em;
+    height: 34px; min-width: 40px; padding: 0 9px 0 11px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    box-shadow: 0 1px 4px rgba(0,0,0,.1);
+  }
+  .lingue button.altra { display: none; }
+  .lingue.aperte button.altra { display: block; }
+  .lingue button.attivo { background: rgba(255,255,255,.8); }
+  body.prova .lingue { display: none; }
+  .puntini {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(env(safe-area-inset-bottom) + 4vh); display: flex; gap: 8px; z-index: 10;
+  }
+  .puntini button {
+    width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%;
+    background: rgba(30,28,26,.28); cursor: pointer;
+  }
+  .puntini button.attivo { background: rgba(30,28,26,.8); }
+  .freccia {
+    display: none; position: fixed; top: 50%; transform: translateY(-50%); z-index: 10;
+    width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255,255,255,.45); color: #24201c; font: 400 1.4rem var(--serif);
+  }
+  .freccia.sx { left: 1.2vw; }
+  .freccia.dx { right: 1.2vw; }
+  @media (hover: hover) and (pointer: fine) { .freccia { display: block; } }
+
+  /* Aggiunte libere alla pagina (linee, riquadri, scritte, abbellimenti): posizione e misure dal codice */
+  .decoro { position: absolute; z-index: 2; pointer-events: none; line-height: 1; white-space: pre; }
+  .decoro-linea { height: 0; }
+  /* i riquadri stanno dietro ai drink (fanno da sfondo); linee, scritte e abbellimenti davanti */
+  .contenuto { position: relative; z-index: 1; }
+
+  /* Sfondo animato: piccoli disegni che fluttuano dietro a tutto (primo elemento della pagina) */
+  .sfondo-vivo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden;
+                 pointer-events: none; color: var(--testo); }
+  .sfondo-vivo .oggetto { position: absolute; display: block; opacity: var(--op, .14);
+    animation: vaga var(--dur, 30s) ease-in-out var(--rit, 0s) infinite; will-change: transform; }
+  .sfondo-vivo .oggetto svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  @keyframes vaga {
+    0%   { transform: translate(0, 0) rotate(var(--r0, 0deg)); }
+    25%  { transform: translate(var(--ax), var(--ay)) rotate(var(--r1, 10deg)); }
+    50%  { transform: translate(var(--bx), var(--by)) rotate(var(--r2, -6deg)); }
+    75%  { transform: translate(var(--cx), var(--cy)) rotate(var(--r1, 10deg)); }
+    100% { transform: translate(0, 0) rotate(var(--r0, 0deg)); }
+  }
+  /* si muove solo la pagina che si sta guardando */
+  .pagina:not(.in-vista) .sfondo-vivo .oggetto { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .sfondo-vivo .oggetto { animation: none; } }
+  @media print { .sfondo-vivo { display: none; } }
+  .decoro-riquadro { z-index: 0; }
+  .decoro-linea, .decoro-testo, .decoro-ornamento, .decoro-tratto { z-index: 3; }
+  .decoro-riquadro.riempito { background: color-mix(in srgb, currentColor 12%, transparent); }
+  .decoro-ornamento svg, .decoro-tratto svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .decoro-testo { text-align: center; }
+  .decoro-testo.st-titolo { font-family: var(--serif); font-weight: 600; }
+  .decoro-testo.st-corsivo { font-family: var(--serif); font-style: italic; }
+  .decoro-testo.st-maiuscolo { font-family: var(--sans); text-transform: uppercase; letter-spacing: .3em; font-weight: 400; }
+  .decoro-testo.st-semplice { font-family: var(--sans); font-weight: 300; }
+
+  /* Separatori automatici tra un drink e l'altro */
+  .separatore { justify-self: center; align-self: center; opacity: .55; }
+  .sep-linea { width: 40%; border-top: 1px solid currentColor; }
+  .sep-rombo { width: 34%; } .sep-rombo svg { display: block; width: 100%; height: auto; }
+  .sep-puntini { width: 12%; } .sep-puntini svg { display: block; width: 100%; height: auto; }
+
+  /* Spazio di prova dell'officina ("?prova"): si guarda e si scorre; l'elemento scelto con i tasti è evidenziato */
+  body.prova .puntini, body.prova .freccia { display: none !important; }
+  body.prova .voce { outline: 1px dashed color-mix(in srgb, currentColor 30%, transparent); outline-offset: 5px; }
+  body.prova .sel { outline: 1.5px solid #d9822b !important; outline-offset: 4px; }
+  body.prova .voce.nascosta { opacity: .35; }
+  body.prova .foto-pagina.vuota { display: flex; }
+
+  /* Linee guida (solo nella prova): margini e centro della pagina */
+  .guide { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; z-index: 4; }
+  .guida { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed currentColor; opacity: .28; }
+  .guida.centro { border-left-style: dotted; }
+  .guida.attiva { border-left: 1.5px solid #d9822b; opacity: 1; }
+  .guida.fuori { border-left: 1.5px solid #c0392b; opacity: 1; }
+
+  .avviso {
+    position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translateX(-50%);
+    background: #1f1d1b; color: #f6f1ea; font-size: .85rem; padding: 10px 16px; border-radius: 10px;
+    z-index: 30; opacity: 0; pointer-events: none; transition: opacity .25s; max-width: 90vw; text-align: center;
+  }
+  .avviso.visibile { opacity: 1; }
+</style>
+</head>
+<body>
+<main class="pagine" id="pagine"></main>
+<nav class="puntini" id="puntini"></nav>
+<nav class="lingue" id="lingue" aria-label="Lingua"></nav>
+<button class="freccia sx" id="frecciaSx" aria-label="Pagina precedente">&lsaquo;</button>
+<button class="freccia dx" id="frecciaDx" aria-label="Pagina successiva">&rsaquo;</button>
+<div class="avviso" id="avviso"></div>
+
+<script>window.MENU_PUBBLICATO = {"versione":2,"drink":[{"id":"dmxev1lfwpd7g","nome":"Rabo de Galo","descrizione":"Cachaça brasiliana ammorbidita dal vermouth rosso e dalla nota amaricante del Cynar: un sorso morbido, erbaceo, dal finale lungo e speziato.","prezzo":"","foto":"foto/1a2576167108ekvbrzp.png","esempio":false,"iba":"Rabo de Galo","ricetta":{"ingredienti":[["60 ml","Cachaca"],["20 ml","Sweet Vermouth Cinzano Rosso"],["15 ml","Cynar"],["2 Drops","Angostura (Optional)"]],"metodo":"built","bicchiere":"rocks glass","guarnizione":"Orange twist.","fonte":"https://iba-world.com/iba-cocktail/rabo-de-galo/"},"fotoRitaglio":"foto/1a25761670fivq8myag.png","fotoStili":{"matita":"foto/1a2576167108ekvbrzp.png"}},{"id":"dmxev255w8azk","nome":"Casino","descrizione":"Old Tom Gin delicatamente dolce, illuminato dal limone e dal profumo di ciliegia del Maraschino: fresco ed elegante, con un velo d’arancia amara.","prezzo":"","foto":"foto/1a2576167809q4z66on.png","esempio":false,"iba":"Casino","ricetta":{"ingredienti":[["40 ml","Old Tom Gin"],["10 ml","Maraschino Luxardo"],["10 ml","Fresh Lemon Juice"],["2 Dashes","Orange Bitters"]],"metodo":"shaken","bicchiere":"chilled rocks glass with ice","guarnizione":"Lemon zest and a maraschino cherry.","fonte":"https://iba-world.com/iba-cocktail/casino/"},"fotoRitaglio":"foto/1a257616780bjyz927l.png","fotoStili":{"matita":"foto/1a2576167809q4z66on.png"}},{"id":"dmxevr6g4eln3","nome":"Bee’s Knees","descrizione":"Gin secco addolcito dal miele e ravvivato da limone e arancia: un classico degli anni del Proibizionismo, setoso e luminoso.","prezzo":"","foto":"foto/1a2576167ecn1n2bi5f.png","esempio":false,"iba":"Bee’s Knees","ricetta":{"ingredienti":[["52.5 ml","Dry Gin"],["2 teaspoons","Honey Syrup"],["22.5 ml","Fresh Lemon Juice"],["22.5 ml","Fresh Orange Juice"]],"metodo":"shaken","bicchiere":"chilled cocktail glass","guarnizione":"Optionally garnish with a lemon or orange zest.","fonte":"https://iba-world.com/iba-cocktail/bees-knees/"},"fotoRitaglio":"foto/1a2576167ebs4arv5wb.png","fotoStili":{"matita":"foto/1a2576167ecn1n2bi5f.png"}},{"id":"dmxezbv8nuve8","nome":"Chartreuse Swizzle","descrizione":"L’intensità erbacea della Chartreuse verde incontra ananas, lime e le spezie del Falernum: tropicale e rinfrescante, servito su ghiaccio tritato.","prezzo":"","foto":"foto/1a257616867lwxf6gfk.png","esempio":false,"iba":"Chartreuse Swizzle","ricetta":{"ingredienti":[["45 ml","Green Chartreuse"],["30 ml","Fresh Pineapple Juice"],["22.5 ml","Fresh Lime Juice"],["15 ml","Falernum"]],"metodo":"other","bicchiere":"tall glass with pebble ice","guarnizione":"Mint leaves and grated nutmeg.","fonte":"https://iba-world.com/iba-cocktail/chartreuse-swizzle/"},"fotoRitaglio":"foto/1a2576168668eq71g3b.png","fotoStili":{"matita":"foto/1a257616867lwxf6gfk.png"}},{"id":"dmxezciate0qm","nome":"Illegal","descrizione":"Il fumo del mezcal si intreccia al rum, al lime e alle spezie del Falernum; l’albume regala una spuma vellutata. Audace e sorprendentemente armonioso.","prezzo":"","foto":"foto/1a2576168a8imvt29lc.png","esempio":false,"iba":"Illegal","ricetta":{"ingredienti":[["30 ml","Espadin Mezcal"],["15 ml","Jamaica Overproof White Rum"],["15 ml","Falernum"],["1 Bar Spoon","Maraschino Luxardo"],["22.5 ml","Fresh Lime Juice"],["15 ml","Simple Syrup"],["Few Drops of","Egg White (Optional)"]],"metodo":"shaken","bicchiere":"chilled cocktail glass, or on the rocks in a clay or terracotta mug","guarnizione":null,"fonte":"https://iba-world.com/iba-cocktail/illegal/"},"fotoRitaglio":"foto/1a2576168a7zx683cmh.png","fotoStili":{"matita":"foto/1a2576168a8imvt29lc.png"}},{"id":"dmxezijpdwvxv","nome":"Brandy Crusta","descrizione":"Antenato dei sour, nato a New Orleans: brandy, Maraschino e Curaçao con limone, servito con bordo di zucchero e scorza. Raffinato e agrumato.","prezzo":"","foto":"foto/1a25761693d911c251g.png","esempio":false,"iba":"Brandy Crusta","ricetta":{"ingredienti":[["52.5 ml","Brandy"],["7.5 ml","Maraschino Luxardo"],["1 Bar Spoon","Curacao"],["15 ml","Fresh Lemon Juice"],["1 Bar Spoon","Simple Syrup"],["2 Dashes","Aromatic Bitters"]],"metodo":"stirred","bicchiere":"prepared slim cocktail glass","guarnizione":"Sugar-rimmed glass with orange or lemon peel curled inside.","fonte":"https://iba-world.com/iba-cocktail/brandy-crusta/"},"fotoRitaglio":"foto/1a25761693ct1o20lmc.png","fotoStili":{"matita":"foto/1a25761693d911c251g.png"}},{"id":"dmxezj6i8jbi2","nome":"Sazerac","descrizione":"Cognac profumato, un velo di assenzio e i bitter di Peychaud: il cocktail simbolo di New Orleans, secco, aromatico, di grande profondità.","prezzo":"","foto":"foto/1a25761697beum1edoj.png","esempio":false,"iba":"Sazerac","ricetta":{"ingredienti":[["50 ml","Cognac"],["10 ml","Absinthe"],["1","Sugar Cube"],["2 Dashes","Peychaud’s Bitters"]],"metodo":"stirred","bicchiere":"chilled old-fashioned glass rinsed with absinthe, crushed ice","guarnizione":"Lemon zest.","fonte":"https://iba-world.com/iba-cocktail/sazerac/"},"fotoRitaglio":"foto/1a25761697ap61hcqxp.png","fotoStili":{"matita":"foto/1a25761697beum1edoj.png"}},{"id":"dmxeznpugxs62","nome":"Pisco Punch","descrizione":"Il pisco sudamericano incontra ananas, limone e un tocco di vino bianco, con il calore dei chiodi di garofano: fruttato e speziato, da sorseggiare con calma.","prezzo":"","foto":"foto/1a257616a06g7jwzdhu.png","esempio":false,"iba":"Pisco Punch","ricetta":{"ingredienti":[["60 ml","Pisco"],["22.5 ml","Fresh Pineapple Juice"],["15 ml","Simple Syrup"],["15 ml","Fresh Lemon Juice"],["30 ml","Dry White Wine"],["3 pcs","Cloves"]],"metodo":"shaken","bicchiere":"large goblet","guarnizione":null,"fonte":"https://iba-world.com/iba-cocktail/pisco-punch/"},"fotoRitaglio":"foto/1a257616a05rs899rwo.png","fotoStili":{"matita":"foto/1a257616a06g7jwzdhu.png"}},{"id":"dmxezo4xo99q9","nome":"Porn Star Martini","descrizione":"Vodka alla vaniglia e frutto della passione, morbida ed esotica, accompagnata da un piccolo calice di bollicine da gustare a parte.","prezzo":"","foto":"foto/1a257616a726lj51lzk.png","esempio":false,"iba":"Porn Star Martini","ricetta":{"ingredienti":[["50 ml","Vanilla Vodka"],["20 ml","Passion Fruit Liqueur"],["50 ml","Passion Fruit Puree"],["2 Bar Spoons","Vanilla Sugar"],["50 ml","Champagne to serve on the side"]],"metodo":"shaken","bicchiere":"large chilled cocktail glass","guarnizione":"Passion fruit cup and sugar.","fonte":"https://iba-world.com/iba-cocktail/porn-star-martini/"},"fotoRitaglio":"foto/1a257616a71r23ofxqj.png","fotoStili":{"matita":"foto/1a257616a726lj51lzk.png"}},{"id":"dmxezoj6cx8a1","nome":"Suffering Bastard","descrizione":"Cognac e gin, lime e Angostura, allungati con ginger beer: speziato, pungente e rinfrescante, nato al Cairo durante la guerra.","prezzo":"","foto":"foto/1a257616b04y0mgsaev.png","esempio":false,"iba":"Suffering Bastard","ricetta":{"ingredienti":[["30 ml","Cognac or Brandy"],["30 ml","Gin"],["15 ml","Fresh Lime Juice"],["2 Dashes","Angostura Bitters"],["Top up","Ginger beer"]],"metodo":"shaken","bicchiere":"Collins glass or the original S. Bastard mug","guarnizione":"Mint spring, and optionally an orange slice.","fonte":"https://iba-world.com/iba-cocktail/suffering-bastard/"},"fotoRitaglio":"foto/1a257616b03a460i0ll.png","fotoStili":{"matita":"foto/1a257616b04y0mgsaev.png"}},{"id":"dmxezp4ysjef1","nome":"Ve.N.To","descrizione":"Grappa bianca morbida, miele e camomilla, con limone e una spuma setosa d’albume: un omaggio delicato e floreale al Veneto.","prezzo":"","foto":"foto/1a257616b851ukh828l.png","esempio":false,"iba":"Ve.N.To","ricetta":{"ingredienti":[["45 ml","White Smooth Grappa"],["22.5 ml","Fresh lemon Juice"],["15 ml","Honey mix (replace water with chamomile)*"],["15 ml","Chamomile cordial"],["Few Drops of","Egg White (Optional)"]],"metodo":"shaken","bicchiere":"chilled small tumbler glass filled with ice","guarnizione":"Lemon zest and white grapes.","fonte":"https://iba-world.com/iba-cocktail/ve-n-to/"},"fotoRitaglio":"foto/1a257616b84fx8zv40n.png","fotoStili":{"matita":"foto/1a257616b851ukh828l.png"}},{"id":"dmxezsodvjmh9","nome":"John Collins","descrizione":"Gin, limone e un tocco di zucchero, allungati con soda: lungo, frizzante e dissetante, l’eleganza della semplicità.","prezzo":"","foto":"foto/1a257616c0dxr3hdxf4.png","esempio":false,"iba":"John Collins","ricetta":{"ingredienti":[["45 ml","Gin"],["30 ml","Fresh Lemon Juice"],["15 ml","Simple Syrup"],["60 ml","Soda Water"]],"metodo":"built","bicchiere":"highball filled with ice","guarnizione":"Lemon slice and maraschino cherry.","fonte":"https://iba-world.com/iba-cocktail/john-collins/"},"fotoRitaglio":"foto/1a257616c0c948mw98z.png","fotoStili":{"matita":"foto/1a257616c0dxr3hdxf4.png"}}],"pagine":[{"id":"pmxds9kux91pe","colore":"#155E63","modello":"colonna","foto":"piccole","fotoPagina":null,"voci":[{"drink":"dmxezbv8nuve8","dx":0,"dy":0},{"drink":"dmxezciate0qm","dx":0,"dy":0},{"drink":"dmxevr6g4eln3","dx":0,"dy":0},{"drink":"dmxezsodvjmh9","dx":0,"dy":0}],"decori":[],"titolo":"Drink-PRENDINNER","sfondoAnimato":"vivace"},{"id":"pmxds9kux6jdc","colore":"#1C2A44","modello":"colonna","foto":"piccole","fotoPagina":null,"voci":[{"drink":"dmxezijpdwvxv","dx":0,"dy":0},{"drink":"dmxev255w8azk","dx":0,"dy":0},{"drink":"dmxezj6i8jbi2","dx":0,"dy":0},{"drink":"dmxev1lfwpd7g","dx":0,"dy":0}],"titolo":"Drink-afterdinner","sfondoAnimato":"vivace"},{"id":"pmxekz7uledpz","colore":"#6B1E2E","modello":"colonna","foto":"piccole","fotoPagina":null,"voci":[{"drink":"dmxeznpugxs62","dx":0,"dy":0},{"drink":"dmxezo4xo99q9","dx":0,"dy":0},{"drink":"dmxezoj6cx8a1","dx":0,"dy":0},{"drink":"dmxezp4ysjef1","dx":0,"dy":0}],"titolo":"Drink-allday","sfondoAnimato":"vivace"},{"id":"pmxev255wap54","colore":"#B7782E","modello":"colonna","foto":"piccole","fotoPagina":null,"voci":[]},{"id":"pmxev8lphe37i","colore":"#155E63","modello":"colonna","foto":"piccole","fotoPagina":null,"voci":[]}],"aggiornato":1796762332174,"traduzioni":{"Drink":{"en":"Drinks","fr":"Boissons","es":"Bebidas","de":"Drinks"},"Drink-PRENDINNER":{"en":"Drinks - PRENDINNER","fr":"Boissons - PRENDINNER","es":"Bebidas - PRENDINNER","de":"Drinks - PRENDINNER"},"Drink-afterdinner":{"en":"After-Dinner Drinks","fr":"Digestifs","es":"Después de la cena","de":"Nach dem Essen"},"Drink-allday":{"en":"Drinks All Day","fr":"Drinks toute la journée","es":"Drinks todo el día","de":"Drinks den ganzen Tag"},"Cachaça brasiliana ammorbidita dal vermouth rosso e dalla nota amaricante del Cynar: un sorso morbido, erbaceo, dal finale lungo e speziato.":{"en":"Brazilian cachaça softened by red vermouth and the bittersweet note of Cynar: a smooth, herbal sip with a long, spicy finish.","fr":"Cachaça brésilienne adoucie par le vermouth rouge et la note amère du Cynar : une gorgée souple et herbacée, à la finale longue et épicée.","es":"Cachaça brasileña suavizada por el vermut rojo y el toque amargo del Cynar: un sorbo suave y herbáceo, de final largo y especiado.","de":"Brasilianische Cachaça, gemildert durch roten Wermut und die bittere Note des Cynar: ein weicher, kräuterwürziger Schluck mit langem, würzigem Abgang."},"Old Tom Gin delicatamente dolce, illuminato dal limone e dal profumo di ciliegia del Maraschino: fresco ed elegante, con un velo d’arancia amara.":{"en":"Delicately sweet Old Tom Gin, brightened by lemon and the cherry aroma of Maraschino: fresh and elegant, with a hint of bitter orange.","fr":"Old Tom Gin délicatement sucré, éclairé par le citron et le parfum de cerise du Maraschino : frais et élégant, avec une pointe d’orange amère.","es":"Old Tom Gin delicadamente dulce, realzado por el limón y el aroma a cereza del Maraschino: fresco y elegante, con un toque de naranja amarga.","de":"Zart süßer Old Tom Gin, aufgehellt durch Zitrone und das Kirscharoma des Maraschino: frisch und elegant, mit einem Hauch Bitterorange."},"Gin secco addolcito dal miele e ravvivato da limone e arancia: un classico degli anni del Proibizionismo, setoso e luminoso.":{"en":"Dry gin sweetened with honey and brightened by lemon and orange: a classic from the Prohibition years, silky and luminous.","fr":"Gin sec adouci par le miel et rehaussé de citron et d’orange : un classique des années de la Prohibition, soyeux et lumineux.","es":"Ginebra seca endulzada con miel y avivada por limón y naranja: un clásico de los años de la Ley Seca, sedoso y luminoso.","de":"Trockener Gin, mit Honig gesüßt und von Zitrone und Orange belebt: ein Klassiker aus den Jahren der Prohibition, seidig und strahlend."},"L’intensità erbacea della Chartreuse verde incontra ananas, lime e le spezie del Falernum: tropicale e rinfrescante, servito su ghiaccio tritato.":{"en":"The herbal intensity of green Chartreuse meets pineapple, lime and the spices of Falernum: tropical and refreshing, served over crushed ice.","fr":"L’intensité herbacée de la Chartreuse verte rencontre l’ananas, le citron vert et les épices du Falernum : tropical et rafraîchissant, servi sur glace pilée.","es":"La intensidad herbal de la Chartreuse verde se encuentra con piña, lima y las especias del Falernum: tropical y refrescante, servido sobre hielo picado.","de":"Die kräuterige Intensität des grünen Chartreuse trifft auf Ananas, Limette und die Gewürze des Falernum: tropisch und erfrischend, auf Crushed Ice serviert."},"Il fumo del mezcal si intreccia al rum, al lime e alle spezie del Falernum; l’albume regala una spuma vellutata. Audace e sorprendentemente armonioso.":{"en":"The smokiness of mezcal intertwines with rum, lime and the spices of Falernum; the egg white lends a velvety foam. Bold and surprisingly harmonious.","fr":"Le fumé du mezcal s’entremêle au rhum, au citron vert et aux épices du Falernum ; le blanc d’œuf apporte une mousse veloutée. Audacieux et étonnamment harmonieux.","es":"El humo del mezcal se entrelaza con el ron, la lima y las especias del Falernum; la clara de huevo aporta una espuma aterciopelada. Audaz y sorprendentemente armonioso.","de":"Der Rauch des Mezcal verbindet sich mit Rum, Limette und den Gewürzen des Falernum; das Eiweiß schenkt einen samtigen Schaum. Kühn und überraschend harmonisch."},"Antenato dei sour, nato a New Orleans: brandy, Maraschino e Curaçao con limone, servito con bordo di zucchero e scorza. Raffinato e agrumato.":{"en":"Ancestor of the sours, born in New Orleans: brandy, Maraschino and Curaçao with lemon, served with a sugar rim and peel. Refined and citrusy.","fr":"Ancêtre des sours, né à La Nouvelle-Orléans : brandy, Maraschino et Curaçao au citron, servi avec un bord de sucre et un zeste. Raffiné et aux notes d’agrumes.","es":"Antepasado de los sours, nacido en Nueva Orleans: brandy, Maraschino y Curaçao con limón, servido con borde de azúcar y piel de cítrico. Refinado y cítrico.","de":"Urahn der Sours, geboren in New Orleans: Brandy, Maraschino und Curaçao mit Zitrone, serviert mit Zuckerrand und Zitronenschale. Raffiniert und zitrusfrisch."},"Cognac profumato, un velo di assenzio e i bitter di Peychaud: il cocktail simbolo di New Orleans, secco, aromatico, di grande profondità.":{"en":"Fragrant Cognac, a hint of absinthe and Peychaud’s bitters: the emblematic cocktail of New Orleans, dry, aromatic and deeply layered.","fr":"Cognac parfumé, une pointe d’absinthe et les bitters de Peychaud : le cocktail emblématique de La Nouvelle-Orléans, sec, aromatique et d’une grande profondeur.","es":"Coñac aromático, un toque de absenta y los bitters de Peychaud: el cóctel emblemático de Nueva Orleans, seco, aromático y de gran profundidad.","de":"Duftender Cognac, ein Hauch Absinth und Peychaud’s Bitter: der Signature-Cocktail von New Orleans, trocken, aromatisch und von großer Tiefe."},"Il pisco sudamericano incontra ananas, limone e un tocco di vino bianco, con il calore dei chiodi di garofano: fruttato e speziato, da sorseggiare con calma.":{"en":"South American pisco meets pineapple, lemon and a touch of white wine, with the warmth of cloves: fruity and spiced, to be sipped slowly.","fr":"Le pisco sud-américain rencontre l’ananas, le citron et une touche de vin blanc, avec la chaleur des clous de girofle : fruité et épicé, à déguster lentement.","es":"El pisco sudamericano se encuentra con piña, limón y un toque de vino blanco, con el calor de los clavos: afrutado y especiado, para saborear con calma.","de":"Südamerikanischer Pisco trifft auf Ananas, Zitrone und einen Hauch Weißwein, mit der Wärme von Gewürznelken: fruchtig und würzig, zum langsamen Genießen."},"Vodka alla vaniglia e frutto della passione, morbida ed esotica, accompagnata da un piccolo calice di bollicine da gustare a parte.":{"en":"Vanilla vodka and passion fruit, smooth and exotic, served with a small glass of bubbles to enjoy on the side.","fr":"Vodka à la vanille et fruit de la passion, souple et exotique, accompagnée d’une petite coupe de bulles à déguster à part.","es":"Vodka de vainilla y fruta de la pasión, suave y exótico, acompañado de una pequeña copa de burbujas para disfrutar aparte.","de":"Vanillewodka und Passionsfrucht, weich und exotisch, begleitet von einem kleinen Glas Schaumwein, getrennt zu genießen."},"Cognac e gin, lime e Angostura, allungati con ginger beer: speziato, pungente e rinfrescante, nato al Cairo durante la guerra.":{"en":"Cognac and gin, lime and Angostura, topped with ginger beer: spiced, sharp and refreshing, born in Cairo during the war.","fr":"Cognac et gin, citron vert et Angostura, allongés de ginger beer : épicé, vif et rafraîchissant, né au Caire pendant la guerre.","es":"Coñac y ginebra, lima y Angostura, alargados con ginger beer: especiado, intenso y refrescante, nacido en El Cairo durante la guerra.","de":"Cognac und Gin, Limette und Angostura, mit Ginger Beer aufgefüllt: würzig, spritzig und erfrischend, geboren in Kairo während des Krieges."},"Grappa bianca morbida, miele e camomilla, con limone e una spuma setosa d’albume: un omaggio delicato e floreale al Veneto.":{"en":"Smooth white grappa, honey and chamomile, with lemon and a silky egg white foam: a delicate, floral tribute to the Veneto.","fr":"Grappa blanche souple, miel et camomille, avec du citron et une mousse soyeuse de blanc d’œuf : un hommage délicat et floral à la Vénétie.","es":"Grappa blanca suave, miel y manzanilla, con limón y una espuma sedosa de clara de huevo: un homenaje delicado y floral al Véneto.","de":"Weicher weißer Grappa, Honig und Kamille, mit Zitrone und seidigem Eiweißschaum: eine zarte, blumige Hommage an das Veneto."},"Gin, limone e un tocco di zucchero, allungati con soda: lungo, frizzante e dissetante, l’eleganza della semplicità.":{"en":"Gin, lemon and a touch of sugar, topped with soda: long, sparkling and thirst-quenching, the elegance of simplicity.","fr":"Gin, citron et une touche de sucre, allongés d’eau gazeuse : long, pétillant et désaltérant, l’élégance de la simplicité.","es":"Ginebra, limón y un toque de azúcar, alargados con soda: largo, burbujeante y refrescante, la elegancia de la sencillez.","de":"Gin, Zitrone und ein Hauch Zucker, mit Soda aufgefüllt: lang, prickelnd und durstlöschend, die Eleganz der Einfachheit."}}};</script>
+<script src="menu-dati.js"></script>
+<script src="iba.js"></script><!-- nomi italiani degli ingredienti per la ricetta breve -->
+<script>
+'use strict';
+// Dati e funzioni comuni (caricaMenu, pagineVisibili, coloreTesto, ORNAMENTI, ...): in menu-dati.js
+//
+// Il menu per i clienti si guarda e basta: si modifica dall'officina (officina-menu.html).
+// "?prova": la pagina è dentro lo spazio di prova dell'officina. Mostra una sola pagina (la bozza).
+// Toccandola si scorre e basta: cosa modificare si sceglie con i tasti dell'officina, che manda
+// qui la selezione (per evidenziarla con le linee guida) e i comandi di allineamento.
+const PROVA = new URLSearchParams(location.search).has('prova');
+if (PROVA) document.body.classList.add('prova');
+
+const SEGNAPOSTO = { nome: 'Nome del drink', descrizione: 'Descrizione', prezzo: '€ —' };
+const $ = id => document.getElementById(id);
+const contenitore = $('pagine');
+// Menu pubblicato online (dal 8/12, pubblica-menu.mjs): i dati sono dentro la pagina (window.MENU_PUBBLICATO);
+// niente collegamento al PC, niente Turno, niente salvataggi.
+const PUBBLICATO = !PROVA && window.MENU_PUBBLICATO && menuValido(window.MENU_PUBBLICATO) ? migra(window.MENU_PUBBLICATO) : null;
+let stato = PROVA ? { versione: 2, drink: [], pagine: [] } : (PUBBLICATO || caricaMenu());
+// nella prova: { drink: id | '*', parte: 'tutto' | 'foto' | 'nome' | 'descrizione' | 'prezzo' } oppure { decoro: id }
+let sel = null;
+
+// Lingua del menu: quella scelta dal cliente (ricordata sul telefono), altrimenti quella del telefono se è
+// una delle 5, altrimenti l'italiano. Nella prova la sceglie l'officina.
+const CHIAVE_LINGUA = 'menuDrink.lingua';
+function linguaIniziale() {
+  try { const l = localStorage.getItem(CHIAVE_LINGUA); if (LINGUE.some(x => x.v === l)) return l; } catch (e) { /* niente */ }
+  for (const l of navigator.languages || [navigator.language || 'it']) {
+    const c = String(l).slice(0, 2).toLowerCase();
+    if (LINGUE.some(x => x.v === c)) return c;
+  }
+  return 'it';
+}
+let lingua = PROVA ? 'it' : linguaIniziale();
+const tr = testo => tradotto(stato, testo, lingua);
+
+function disegnaLingue() {
+  const nav = $('lingue');
+  nav.innerHTML = '';
+  nav.setAttribute('aria-label', testoMenu('Lingua', lingua));
+  nav.classList.remove('aperte');
+  // prima la lingua attuale (in basso), poi le altre, che compaiono sopra quando si tocca
+  [...LINGUE].sort((a, b) => (b.v === lingua) - (a.v === lingua)).forEach(l => {
+    const b = crea('button', l.v === lingua ? 'attivo' : 'altra');
+    b.textContent = l.b;
+    b.lang = l.v;
+    b.setAttribute('aria-label', l.t);
+    if (l.v === lingua) b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => {
+      if (l.v === lingua) { const a = nav.classList.toggle('aperte'); b.setAttribute('aria-expanded', String(a)); return; }
+      lingua = l.v;
+      try { localStorage.setItem(CHIAVE_LINGUA, lingua); } catch (e) { /* niente */ }
+      const i = indiceCorrente();
+      disegna(i);
+      vaiA(Math.min(i, contenitore.children.length - 1), false);
+    });
+    nav.appendChild(b);
+  });
+}
+
+function crea(tag, classe) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  return e;
+}
+
+// Nella prova: manda la bozza all'officina (non salva nella memoria del menu)
+function inviaBozza() {
+  if (!PROVA) return;
+  const drink = {};
+  stato.drink.forEach(d => { drink[d.id] = d; });
+  parent.postMessage({ tipo: 'bozza-cambiata', pagina: stato.pagine[0], drink }, location.origin);
+}
+
+// Pagine mostrate: nel menu solo quelle con qualcosa da vedere, nella prova la pagina ricevuta
+function pagineMostrate() { return PROVA ? stato.pagine : pagineVisibili(stato); }
+
+// ---------- Disegno delle pagine ----------
+
+function disegna(indice) {
+  document.documentElement.lang = lingua;
+  if (!PROVA) disegnaLingue();
+  $('frecciaSx').setAttribute('aria-label', testoMenu('Pagina precedente', lingua));
+  $('frecciaDx').setAttribute('aria-label', testoMenu('Pagina successiva', lingua));
+  contenitore.innerHTML = '';
+  const pagine = pagineMostrate();
+  if (!PROVA && copertina(stato).mostra !== false) contenitore.appendChild(paginaCopertina());
+  if (!pagine.length && !PROVA) contenitore.appendChild(paginaVuota());
+  pagine.forEach(p => contenitore.appendChild(creaPagina(p)));
+  disegnaPuntini();
+  applicaPosizioni();
+  if (indice != null) vaiA(indice, false);
+  aggiornaComandi();
+  if (PROVA) mostraSelezione();
+}
+
+// Sfondo animato: disegni presi dai drink della pagina (oggettiDellaPagina in menu-dati.js) che vagano piano.
+// Posizioni e percorsi nascono da un numero legato alla pagina: a ogni apertura la pagina è uguale.
+function sfondoVivo(pg, drinks) {
+  const vivace = pg.sfondoAnimato === 'vivace';
+  const quanti = vivace ? 22 : 12; // dal 8/12 sera più disegni (prima 12 e 6)
+  const COLONNE = 4;
+  const righe = Math.ceil(quanti / COLONNE);
+  let seme = 0;
+  for (const c of String(pg.id)) seme = (seme * 31 + c.charCodeAt(0)) >>> 0;
+  const caso = () => { seme = (seme * 1664525 + 1013904223) >>> 0; return seme / 4294967296; };
+  const tipi = oggettiDellaPagina(drinks.filter(Boolean));
+  const box = crea('div', 'sfondo-vivo');
+  box.setAttribute('aria-hidden', 'true');
+  const giro = vivace ? 22 : 30; // vw percorsi in ogni tratto
+  for (let i = 0; i < quanti; i++) {
+    const o = crea('span', 'oggetto');
+    o.innerHTML = OGGETTI_SFONDO[tipi[i % tipi.length]];
+    // grandezze varie: circa un terzo piccoli (18-28 px), gli altri medi (30-54 px)
+    const lato = caso() < .35 ? 18 + caso() * 10 : 30 + caso() * 24;
+    // posizioni sparse su una griglia leggera di 4 colonne, per coprire tutta la pagina senza ammucchiarli
+    const col = i % COLONNE, riga = Math.floor(i / COLONNE) % righe;
+    o.style.width = o.style.height = lato.toFixed(0) + 'px';
+    o.style.left = (col * 25 + caso() * 18).toFixed(1) + '%';
+    o.style.top = ((riga + caso() * .8) * (100 / righe)).toFixed(1) + '%';
+    const v = n => ((caso() - .5) * 2 * n).toFixed(1);
+    o.style.setProperty('--ax', v(giro) + 'vw'); o.style.setProperty('--ay', v(giro) + 'vh');
+    o.style.setProperty('--bx', v(giro) + 'vw'); o.style.setProperty('--by', v(giro) + 'vh');
+    o.style.setProperty('--cx', v(giro) + 'vw'); o.style.setProperty('--cy', v(giro) + 'vh');
+    o.style.setProperty('--r0', v(20) + 'deg'); o.style.setProperty('--r1', v(35) + 'deg'); o.style.setProperty('--r2', v(35) + 'deg');
+    const durata = (vivace ? 18 : 30) + caso() * (vivace ? 12 : 20);
+    o.style.setProperty('--dur', durata.toFixed(1) + 's');
+    o.style.setProperty('--rit', (-caso() * durata).toFixed(1) + 's'); // partono già in movimento, sfasati
+    o.style.setProperty('--op', vivace ? '.15' : '.14');
+    box.appendChild(o);
+  }
+  return box;
+}
+
+// Copertina: prima pagina del menu (impostazioni in stato.copertina, vedi menu-dati.js). La pelle è un'immagine
+// disegnata dall'AI sul PC (immagini/pelle-copertina.jpg, coccodrillo nero; scelta del proprietario 8/12 sera:
+// "disegnata dal PC, non dal codice"). Sopra: bordi scuri e la targa di marmo con le scritte in oro puro incastonate.
+function paginaCopertina() {
+  const c = copertina(stato);
+  const p = crea('section', 'pagina copertina');
+  p.dataset.scuro = '1';
+  p.setAttribute('aria-label', [c.sopra, c.sotto].filter(Boolean).join(' '));
+  // filtro "incastro": oro puro incassato nella targa di marmo, senza contorno (scelta del proprietario 8/12 sera); ombra interna sul bordo alto (la pelle fa ombra sulla pietra);
+  //   luce sottile sul bordo basso (lucidatura della pietra)
+  p.innerHTML =
+    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="incastro" x="-10%" y="-20%" width="120%" height="140%">' +
+      '<feOffset in="SourceGraphic" result="spesso"/>' +
+      '<feColorMatrix in="spesso" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="spessoA"/>' +
+      '<feOffset in="spessoA" dx="-2.2" dy="2.8" result="giu"/><feGaussianBlur in="giu" stdDeviation="1.4" result="giuM"/>' +
+      '<feComposite in="spessoA" in2="giuM" operator="out" result="alto0"/>' +
+      '<feFlood flood-color="#24160a" flood-opacity=".95"/><feComposite in2="alto0" operator="in" result="ombraIn"/>' +
+      '<feOffset in="spessoA" dx="1.3" dy="-1.5" result="su"/><feGaussianBlur in="su" stdDeviation=".6" result="suM"/>' +
+      '<feComposite in="spessoA" in2="suM" operator="out" result="basso0"/>' +
+      '<feFlood flood-color="#fff8e6" flood-opacity=".85"/><feComposite in2="basso0" operator="in" result="luceIn"/>' +
+      // rilievo del metallo: bordi delle lettere arrotondati che prendono la luce da in alto a destra
+      '<feGaussianBlur in="spessoA" stdDeviation="1.6" result="forma"/>' +
+      '<feSpecularLighting in="forma" surfaceScale="3.5" specularConstant="1.1" specularExponent="18" lighting-color="#fff4d6" result="riflesso0">' +
+        '<feDistantLight azimuth="315" elevation="42"/></feSpecularLighting>' +
+      '<feComposite in="riflesso0" in2="spessoA" operator="in" result="riflesso"/>' +
+      '<feComposite in="spesso" in2="riflesso" operator="arithmetic" k2="1" k3=".3" result="metallo"/>' +
+      '<feMerge><feMergeNode in="metallo"/><feMergeNode in="ombraIn"/><feMergeNode in="luceIn"/></feMerge>' +
+    '</filter></svg>' +
+    '<div class="bordi" aria-hidden="true"></div>' +
+    '<svg class="scorri" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const scritte = crea('div', 'scritte targa');
+  if (c.sopra) {
+    const s = crea('span', 'sopra oro-vero');
+    s.textContent = c.sopra;
+    scritte.appendChild(s);
+  }
+  if (c.sopra && c.sotto) {
+    const f = crea('div', 'filetto');
+    f.setAttribute('aria-hidden', 'true');
+    scritte.appendChild(f);
+  }
+  if (c.sotto) {
+    const box = crea('div', 'prospettiva');
+    const s = crea('span', 'sotto oro-vero');
+    s.textContent = c.sotto;
+    box.appendChild(s);
+    scritte.appendChild(box);
+  }
+  p.appendChild(scritte);
+  return p;
+}
+
+function paginaVuota() {
+  const p = crea('section', 'pagina');
+  impostaColore(p, COLORI[0]);
+  const c = crea('div', 'contenuto');
+  const t = crea('div', 'avviso-vuoto');
+  t.textContent = testoMenu('Menu in preparazione', lingua);
+  c.appendChild(t);
+  p.appendChild(c);
+  return p;
+}
+
+function creaPagina(pg) {
+  const p = crea('section', 'pagina modello-' + (pg.modello || 'colonna') + ' foto-' + (pg.foto || 'piccole'));
+  p.dataset.id = pg.id;
+  impostaColore(p, pg.colore);
+
+  const titolo = titoloPagina(pg).trim();
+  // sfondo animato (scelto pagina per pagina): primo elemento, così sta dietro a tutto
+  if (pg.sfondoAnimato === 'leggero' || pg.sfondoAnimato === 'vivace') {
+    const vociSfondo = PROVA ? pg.voci : vociVisibili(stato, pg);
+    p.appendChild(sfondoVivo(pg, vociSfondo.map(v => trovaDrinkIn(stato, v.drink))));
+  }
+  if (titolo) {
+    const testa = crea('div', 'intestazione');
+    testa.textContent = tr(titolo);
+    p.appendChild(testa);
+  }
+
+  const voci = PROVA ? pg.voci.filter(v => trovaDrinkIn(stato, v.drink)) : vociVisibili(stato, pg);
+  if (voci.some(v => trovaDrinkIn(stato, v.drink).esempio)) {
+    const t = crea('div', 'etichetta-esempio');
+    t.textContent = testoMenu('Esempio', lingua);
+    p.appendChild(t);
+  }
+
+  if (voci.length === 1) p.classList.add('una-voce');
+  const c = crea('div', 'contenuto');
+  if (pg.foto === 'grande' && (pg.fotoPagina || PROVA)) c.appendChild(fotoPagina(pg));
+  const elenco = crea('div', 'voci');
+  // separatori tra un drink e l'altro (solo con una colonna)
+  const sep = pg.modello !== 'due-colonne' && pg.separatore && pg.separatore !== 'nessuno' ? pg.separatore : null;
+  voci.forEach((v, i) => {
+    if (sep && i > 0) elenco.appendChild(separatore(sep));
+    elenco.appendChild(creaVoce(pg, v, trovaDrinkIn(stato, v.drink)));
+  });
+  c.appendChild(elenco);
+  if (PROVA && !voci.length) {
+    const t = crea('div', 'avviso-vuoto');
+    t.textContent = 'Nessun drink in questa pagina';
+    c.appendChild(t);
+  }
+  p.appendChild(c);
+
+  // aggiunte libere (linee, riquadri, scritte, abbellimenti)
+  (pg.decori || []).forEach(d => p.appendChild(creaDecoro(d)));
+  if (PROVA) p.appendChild(crea('div', 'guide'));
+  return p;
+}
+
+function separatore(tipo) {
+  const s = crea('div', 'separatore sep-' + tipo);
+  if (tipo === 'rombo') s.innerHTML = ORNAMENTI.rombo.svg;
+  if (tipo === 'puntini') s.innerHTML = ORNAMENTI.puntini.svg;
+  return s;
+}
+
+function impostaColore(pagina, colore) {
+  pagina.style.backgroundColor = colore;
+  pagina.style.setProperty('--testo', coloreTesto(colore));
+  pagina.style.setProperty('--spicco', coloreSpicco(colore));
+  pagina.dataset.scuro = sfondoScuro(colore) ? '1' : '';
+}
+
+function fotoPagina(pg) {
+  const box = crea('div', 'foto-pagina');
+  if (pg.fotoPagina) {
+    const img = crea('img');
+    img.src = pg.fotoPagina;
+    img.alt = '';
+    box.appendChild(img);
+  } else {
+    box.classList.add('vuota');
+    box.textContent = 'Foto della pagina: si sceglie nell\'officina';
+  }
+  return box;
+}
+
+function creaVoce(pg, v, d) {
+  const w = crea('article', 'voce' + (d.nascosto ? ' nascosta' : ''));
+  w.dataset.drink = d.id;
+  // scelte del singolo drink (se mancano vale il modello della pagina)
+  if (v.foto) w.classList.add('vf-' + v.foto);
+  if (v.allinea) w.classList.add('va-' + v.allinea);
+  if (v.prezzo) w.classList.add('vp-' + v.prezzo);
+
+  const box = crea('div', 'foto-box parte');
+  box.dataset.parte = 'foto';
+  if (d.foto) {
+    const img = crea('img');
+    img.src = d.foto;
+    img.alt = d.nome || testoMenu('Foto del drink', lingua);
+    box.appendChild(img);
+    // senza sfondo: la foto ritagliata o la sua versione disegnata dall'AI (acquerello, dipinto)
+    if (d.fotoRitaglio && (d.fotoRitaglio === d.foto || Object.values(d.fotoStili || {}).includes(d.foto))) {
+      // foto senza sfondo: ombra a tratteggio (vedi CSS .ritagliata)
+      box.classList.add('ritagliata');
+      // disegno a matita e acquerello: ha già le sue ombre sul vetro, il menu aggiunge solo l'ombra sul tavolo, a matita
+      if (d.fotoStili && d.fotoStili.matita === d.foto) box.classList.add('a-matita');
+      img.classList.add('drink');
+      // ombre a tratteggio di penna: si disegnano quando la foto è caricata e il riquadro ha la sua misura
+      // (e di nuovo se la misura cambia, vedi applicaPosizioni)
+      const misura = () => disegnaOmbre(box, img, d.id);
+      box._ombre = misura;
+      img.addEventListener('load', misura); if (img.complete) requestAnimationFrame(misura);
+    }
+  } else {
+    box.classList.add('vuota');
+    if (PROVA) box.textContent = 'Foto';
+  }
+
+  const testo = crea('div', 'voce-testo');
+  const riga = crea('div', 'riga-nome');
+  const nome = campoTesto(d, 'nome'), prezzo = campoTesto(d, 'prezzo'), descrizione = campoTesto(d, 'descrizione');
+  const ricetta = rigaRicetta(d);
+  if (v.prezzo === 'fine') { riga.append(nome); testo.append(riga, descrizione, ...ricetta, prezzo); }
+  else { riga.append(nome, prezzo); testo.append(riga, descrizione, ...ricetta); }
+
+  w.append(box, testo);
+  return w;
+}
+
+// Ricetta breve sotto la descrizione (solo drink con ricetta IBA): "Tequila 4,5 cl · succo d'arancia 9 cl · ..."
+function rigaRicetta(d) {
+  const ingr = d.ricetta && Array.isArray(d.ricetta.ingredienti) ? d.ricetta.ingredienti : [];
+  if (!ingr.length || typeof nomeItaliano !== 'function') return [];
+  const pezzi = ingr.map(([q, ing]) => {
+    const dose = doseBreve(q);
+    return nomeItaliano(String(ing || '')) + (dose ? ' ' + dose : '');
+  }).filter(t => t.trim());
+  if (!pezzi.length) return [];
+  const t = pezzi.join(' · ');
+  const el = crea('div', 'ricetta-menu');
+  el.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+  return [el];
+}
+
+// Dosi IBA in breve: ml in cl, il resto in parole semplici; se non si capisce, niente dose
+function doseBreve(q) {
+  const s = String(q || '').trim().toLowerCase();
+  if (!s) return '';
+  const num = x => String(+x.toFixed(2)).replace('.', ',');
+  let m = s.match(/^(\d+(?:[.,]\d+)?)\s*ml$/);
+  if (m) return num(parseFloat(m[1].replace(',', '.')) / 10) + ' cl';
+  m = s.match(/^(\d+)$/);
+  if (m) return +m[1] >= 10 ? num(+m[1] / 10) + ' cl' : m[1];
+  m = s.match(/^([\d/\-]+(?: to \d+)?)\s*(dash|dashes|drop|drops|bar spoons?|teaspoons?|tsp|tablespoons?|pcs?|thin slices?)$/);
+  if (m) {
+    const n = m[1].replace(' to ', '-'), uno = n === '1' || n === '1/2' || n === '1/4';
+    const u = m[2];
+    if (u.startsWith('dash')) return n + (uno ? ' spruzzo' : ' spruzzi');
+    if (u.startsWith('drop')) return n + (uno ? ' goccia' : ' gocce');
+    if (u.startsWith('bar spoon') || u.startsWith('teaspoon') || u === 'tsp') return n + (uno ? ' cucchiaino' : ' cucchiaini');
+    if (u.startsWith('tablespoon')) return n + (uno ? ' cucchiaio' : ' cucchiai');
+    if (u.includes('slice')) return n + ' fettine';
+    return n + ' pz';
+  }
+  if (/^(a )?dash( of)?$/.test(s)) return '1 spruzzo';
+  if (/^few dashes/.test(s)) return 'qualche spruzzo';
+  if (/^few drops/.test(s)) return 'qualche goccia';
+  if (/splash/.test(s)) return 'un goccio';
+  if (/^(top|fill up)/.test(s)) return 'a colmare';
+  if (/pinch/.test(s)) return 'un pizzico';
+  return '';
+}
+
+// Forma del bicchiere nella foto senza sfondo (frazioni di larghezza e altezza dell'immagine):
+// sx, dx = base del bicchiere (pixel pieni nelle ultime righe); alto = bordo del bicchiere;
+// guarnizione = parte che sporge di lato oltre il bicchiere (es. fetta d'arancia), se c'è.
+function formaBicchiere(img) {
+  const L = 120, A = Math.max(1, Math.round(L * img.naturalHeight / img.naturalWidth));
+  const c = document.createElement('canvas');
+  c.width = L; c.height = A;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, L, A);
+  const px = g.getImageData(0, 0, L, A).data;
+  const pieno = (x, y) => px[(y * L + x) * 4 + 3] > 100;
+  let sx = L, dx = -1;
+  for (let y = Math.round(A * 0.9); y < A; y++) for (let x = 0; x < L; x++) if (pieno(x, y)) { sx = Math.min(sx, x); dx = Math.max(dx, x + 1); }
+  if (dx <= sx) throw new Error('vuota');
+  // bordo del bicchiere: la riga più alta piena nel quarto sinistro della base (lontano da guarnizioni a destra) e viceversa
+  const colonna = x => { for (let y = 0; y < A; y++) if (pieno(x, y)) return y; return A; };
+  const qs = Math.round(sx + (dx - sx) * 0.2), qd = Math.round(sx + (dx - sx) * 0.8);
+  const alto = Math.max(colonna(qs), colonna(qd));
+  // guarnizione: pixel pieni fuori dalle colonne del bicchiere (con un piccolo margine)
+  const m = Math.round(L * 0.03);
+  let gx0 = L, gx1 = -1, gy0 = A, gy1 = -1, destra = 0;
+  for (let y = 0; y < Math.round(A * 0.85); y++) for (let x = 0; x < L; x++) {
+    if (!pieno(x, y) || (x >= sx - m && x < dx + m && y >= alto)) continue;
+    if (x >= sx - m && x < dx + m) continue;
+    gx0 = Math.min(gx0, x); gx1 = Math.max(gx1, x + 1); gy0 = Math.min(gy0, y); gy1 = Math.max(gy1, y + 1);
+    destra += x >= dx ? 1 : -1;
+  }
+  const guarnizione = gx1 > gx0 && gy1 > gy0 ? { x0: gx0 / L, x1: gx1 / L, y0: gy0 / A, y1: gy1 / A, destra: destra >= 0 } : null;
+  return { sx: sx / L, dx: dx / L, alto: alto / A, alt: A / L, guarnizione };
+}
+
+// Tratteggio a penna dentro un'area di W×H pixel (come un disegno a china fatto a mano).
+// peso(x, y) da 0 a 1 = quanto è scura l'ombra in quel punto. Le linee sono tutte alla stessa distanza (in pixel);
+// l'ombra si schiarisce perché le linee si fermano prima (ognuna a un punto diverso) e gli strati incrociati
+// compaiono solo dove è più scura. Ogni linea è un tratto unico, un po' più spesso dove parte e sottile dove
+// finisce, appena curvo, con piccole differenze di inclinazione: come una pennellata di pennino.
+// strati: [{ angolo, passo, da }] (da = peso minimo in cui compare lo strato). Sempre uguale per lo stesso "seme".
+function tratteggioPenna(seme, W, H, peso, strati, spessore) {
+  let h = 2166136261;
+  for (const c of String(seme)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const caso = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return ((h >>> 0) % 10000) / 10000; };
+  const n2 = v => v.toFixed(2);
+  let d = '';
+  const tratto = (p, q) => {
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (L < 2) return;
+    const ex = (q[0] - p[0]) / L, ey = (q[1] - p[1]) / L, nx = -ey, ny = ex;
+    const w0 = spessore * (0.95 + caso() * 0.35), w1 = w0 * (0.3 + caso() * 0.15);
+    const curva = (caso() - 0.5) * Math.min(1.6, L * 0.09);
+    const c = [(p[0] + q[0]) / 2 + nx * curva, (p[1] + q[1]) / 2 + ny * curva], wc = (w0 + w1) / 2;
+    d += `M${n2(p[0] + nx * w0 / 2)} ${n2(p[1] + ny * w0 / 2)}Q${n2(c[0] + nx * wc / 2)} ${n2(c[1] + ny * wc / 2)} ${n2(q[0] + nx * w1 / 2)} ${n2(q[1] + ny * w1 / 2)}`
+      + `L${n2(q[0] - nx * w1 / 2)} ${n2(q[1] - ny * w1 / 2)}Q${n2(c[0] - nx * wc / 2)} ${n2(c[1] - ny * wc / 2)} ${n2(p[0] - nx * w0 / 2)} ${n2(p[1] - ny * w0 / 2)}Z`;
+  };
+  // Linee parallele alla stessa distanza (come si tratteggia a mano). Ogni linea copre la parte dell'area più scura
+  // della sua "soglia" (ognuna un po' diversa: i bordi chiari dell'ombra sono sfrangiati, non tagliati); le linee
+  // molto lunghe si spezzano in tratti di una lunghezza da mano, con un piccolo stacco.
+  // Gli strati successivi (altra inclinazione) compaiono solo dove l'ombra è più scura: è così che si scurisce.
+  const R = Math.hypot(W, H) / 2 + 2;
+  strati.forEach(st => {
+    for (let t = -R; t < R; t += st.passo * (0.7 + caso() * 0.6)) {
+      // schizzo veloce: ogni linea con la sua inclinazione e i suoi tratti più o meno lunghi
+      const a = (st.angolo + (caso() - 0.5) * 12) * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx;
+      const maxTratto = st.passo * (5 + caso() * 11);
+      const soglia = st.da + (st.fino - st.da) * caso();
+      let p = null, q = null, lun = 0;
+      // il tratto sborda un poco oltre l'ombra, da una parte o dall'altra, come quando si disegna veloce
+      const chiudi = () => { if (p) { const e1 = caso() * st.passo * 1.2, e2 = caso() * st.passo * 1.5; tratto([p[0] - dx * e1, p[1] - dy * e1], [q[0] + dx * e2, q[1] + dy * e2]); } p = null; lun = 0; };
+      for (let u = -R; u <= R; u += 0.6) {
+        const x = W / 2 + nx * t + dx * u, y = H / 2 + ny * t + dy * u;
+        if (x >= 0 && x <= W && y >= 0 && y <= H && peso(x, y) > soglia) {
+          if (!p) { p = [x, y]; lun = 0; }
+          q = [x, y]; lun += 0.6;
+          if (lun > maxTratto * (0.6 + caso() * 0.8)) { chiudi(); u += st.passo * (0.3 + caso() * 1.2); } // la mano si stacca e riprende
+        } else chiudi();
+      }
+      chiudi();
+    }
+  });
+  return `<path fill="currentColor" d="${d}"/>`;
+}
+
+// Disegna le ombre di un drink senza sfondo, in pixel veri del riquadro della foto:
+// Luce da in alto a destra (scelta del proprietario 8/12 sera):
+// - sul tavolo: l'ombra parte dalla base e si allunga verso il basso a sinistra, scura vicino alla base e sempre più
+//   chiara allontanandosi;
+// - sul bicchiere: lato sinistro in ombra (sale quasi fino in cima sul bordo), luce sul bordo destro; la guarnizione
+//   che sporge (es. arancia) fa ombra sul vetro in basso a sinistra rispetto a sé. Il tratteggio sul vetro sta solo dentro la sagoma (mask = la foto).
+function disegnaOmbre(box, img, seme) {
+  const b = box.getBoundingClientRect();
+  if (!b.width || !img.naturalWidth) return;
+  const w = b.width, hh = b.height, chiave = w.toFixed(0) + 'x' + hh.toFixed(0);
+  if (box._misuraOmbre === chiave) return;
+  box._misuraOmbre = chiave;
+  if (!box._forma) { try { box._forma = formaBicchiere(img); } catch (e) { box._forma = { sx: 0.15, dx: 0.85, alto: 0.1, alt: img.naturalHeight / img.naturalWidth, guarnizione: null, finta: true }; } }
+  const f = box._forma;
+  // immagine dentro il riquadro (object-fit: contain, appoggiata in basso)
+  const rap = img.naturalHeight / img.naturalWidth;
+  const iw = Math.min(w, hh / rap), ih = iw * rap, ix = (w - iw) / 2, iy = hh - ih;
+  const X0 = ix + f.sx * iw, X1 = ix + f.dx * iw, base = X1 - X0;
+  // fittezza del tratteggio legata alla grandezza della foto: piccola = linee più fitte e sottili
+  const matita = box.classList.contains('a-matita');
+  const P = Math.max(1.25, Math.min(2.2, w / 60)), S = Math.max(0.42, P * 0.3) * (matita ? 0.75 : 1);
+  box.querySelectorAll('.ombra-penna, .ombra-vetro, .tono-vetro').forEach(e => e.remove());
+
+  // ombra sul tavolo
+  // la base è un'ellisse schiacciata (tavolo visto un po' dall'alto) che scivola verso il basso a sinistra
+  const altoVetro = hh - (iy + f.alto * ih);
+  const Lo = Math.min(Math.max(altoVetro, base) * 0.55, base * 1.15);  // lunghezza dell'ombra
+  const ux = -0.96, uy = 0.28;                                         // verso: sinistra e un po' in basso
+  const rx0 = base / 2, ry0 = Math.max(4, base * 0.16);
+  const gx = X0 + ux * Lo - rx0 * 0.5, gy = hh * 0.94 - ry0;
+  const GW = (X1 + rx0 * 0.15) - gx, GH = ry0 * 3.4 + uy * Lo;
+  const cx0 = (X0 + X1) / 2 - gx, cy0 = hh * 0.94 - gy + ry0 * 0.15;
+  const pesoTavolo = (x, y) => {
+    const px = x - cx0, py = y - cy0;
+    const t = Math.max(0, Math.min(Lo, px * ux + py * uy)), k = t / Lo;  // quanto lontano dalla base
+    const rx = rx0 * (1 + 0.2 * k), ry = ry0 * (1 + 0.35 * k);           // si allarga un poco allontanandosi
+    const q = ((px - ux * t) / rx) ** 2 + ((py - uy * t) / ry) ** 2;
+    if (q >= 1) return 0;
+    return Math.pow(1 - q, 0.6) * Math.pow(1 - k, 0.9) * (0.75 + 0.25 * (1 - k));
+  };
+  // sotto il tratteggio, un'ombra morbida di contatto proprio sotto la base: il bicchiere poggia davvero sul tavolo
+  const idc = 'contatto-' + String(seme).replace(/[^a-z0-9]/gi, '');
+  const contatto = `<defs><radialGradient id="${idc}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="currentColor" stop-opacity=".55"/><stop offset=".45" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>`
+    + `<ellipse cx="${(cx0 - base * 0.08).toFixed(1)}" cy="${(cy0 + ry0 * 0.1).toFixed(1)}" rx="${(base * 0.62).toFixed(1)}" ry="${(ry0 * 1.15).toFixed(1)}" fill="url(#${idc})"/>`;
+  box.insertAdjacentHTML('afterbegin', `<svg class="ombra-penna" aria-hidden="true" style="left:${gx.toFixed(1)}px;top:${gy.toFixed(1)}px;width:${GW.toFixed(1)}px;height:${GH.toFixed(1)}px" viewBox="0 0 ${GW.toFixed(1)} ${GH.toFixed(1)}">` + contatto
+    + tratteggioPenna(seme + 't', GW, GH, pesoTavolo, [{ angolo: -122, passo: P, da: 0.03, fino: 0.3 }, { angolo: -140, passo: P * 1.1, da: 0.25, fino: 0.45 },
+      { angolo: -166, passo: P, da: 0.4, fino: 0.6 }, { angolo: -98, passo: P, da: 0.55, fino: 0.72 },
+      { angolo: -116, passo: P * 0.7, da: 0.66, fino: 0.8 }, { angolo: -152, passo: P * 0.7, da: 0.76, fino: 0.9 }], S) + '</svg>');
+  if (f.finta || matita) return;
+
+  // ombra sul bicchiere
+  const Ytop = iy + f.alto * ih, Ybase = hh, fin = Ybase - (Ybase - Ytop) * 0.62;
+  const pesoCorpo = (x, y) => {
+    if (x < X0 || x > X1) return 0;
+    const xr = (x - X0) / (X1 - X0);
+    const lato = Math.min(1, Math.max(0, (0.55 - xr) / 0.5)); // 0 da metà bicchiere a destra, 1 sul bordo sinistro
+    if (lato <= 0) return 0;
+    const cima = Ybase - (Ybase - Ytop) * (0.35 + 0.55 * lato); // sul bordo sinistro l'ombra sale quasi fino in cima
+    if (y <= cima) return 0;
+    return Math.pow(lato, 0.9) * Math.pow((y - cima) / (Ybase - cima), 0.7);
+  };
+  void fin;
+  let pesoGuarn = () => 0;
+  const g = f.guarnizione;
+  if (g) {
+    const largo = Math.min(base, (g.x1 - g.x0) * iw * 1.1);
+    // luce da in alto a destra: l'ombra della guarnizione cade un po' più a sinistra e più in basso
+    const ex = (g.destra ? X1 - largo / 2 : X0 + largo / 2) - largo * 0.3, rx = Math.max(5, largo / 2) * 1.3;
+    const ry = Math.max(5, (g.y1 - g.y0) * ih * 0.32), ey = Math.max(Ytop + ry * 0.6, iy + g.y1 * ih + ry * 0.25);
+    pesoGuarn = (x, y) => { const q = ((x - ex) / rx) ** 2 + ((y - ey) / ry) ** 2; return q >= 1 ? 0 : 0.9 * Math.pow(1 - q, 1.2); };
+  }
+  // tono morbido sotto il tratteggio: ombra che cresce verso sinistra e verso la base; comincia sotto la guarnizione
+  // (che sta davanti al bicchiere e non deve scurirsi)
+  const n1 = v => v.toFixed(1), idv = 'tono-' + String(seme).replace(/[^a-z0-9]/gi, '');
+  const yInizio = g ? Math.max(Ytop, iy + g.y1 * ih) : Ytop, yPieno = yInizio + (Ybase - yInizio) * 0.25;
+  const tono = `<defs>`
+    + `<linearGradient id="${idv}o" gradientUnits="userSpaceOnUse" x1="${n1(X1)}" x2="${n1(X0)}" y1="0" y2="0"><stop offset=".45" stop-color="#3c2819" stop-opacity="0"/><stop offset=".78" stop-color="#3c2819" stop-opacity=".3"/><stop offset="1" stop-color="#2d1e14" stop-opacity=".6"/></linearGradient>`
+    + `<linearGradient id="${idv}b" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${n1(Ybase - (Ybase - Ytop) * 0.4)}" y2="${n1(Ybase)}"><stop offset="0" stop-color="#2d1e14" stop-opacity="0"/><stop offset="1" stop-color="#2d1e14" stop-opacity=".35"/></linearGradient>`
+    + `<linearGradient id="${idv}v" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${n1(yInizio)}" y2="${n1(yPieno)}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>`
+    + `<mask id="${idv}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${n1(w)}" height="${n1(hh)}"><rect x="0" y="0" width="${n1(w)}" height="${n1(hh)}" fill="url(#${idv}v)"/></mask></defs>`
+    + `<g mask="url(#${idv}m)"><rect x="${n1(X0)}" y="0" width="${n1(X1 - X0)}" height="${n1(hh)}" fill="url(#${idv}o)"/></g>`
+    + `<rect x="${n1(X0)}" y="0" width="${n1(X1 - X0)}" height="${n1(hh)}" fill="url(#${idv}b)"/>`;
+  const svg = `<svg class="ombra-vetro" aria-hidden="true" viewBox="0 0 ${w.toFixed(1)} ${hh.toFixed(1)}" preserveAspectRatio="none">` + tono
+    + tratteggioPenna(seme + 'v', w, hh, (x, y) => Math.max(pesoCorpo(x, y), pesoGuarn(x, y)), [{ angolo: -102, passo: P, da: 0.05, fino: 0.3 }, { angolo: -116, passo: P * 1.1, da: 0.32, fino: 0.55 }, { angolo: -90, passo: P * 0.8, da: 0.58, fino: 0.8 }], S * 0.9) + '</svg>';
+  // luce morbida sul bordo destro del bicchiere (la luce viene da in alto a destra)
+  const pc = x => ((x / w) * 100).toFixed(1) + '%', qc = y => ((y / hh) * 100).toFixed(1) + '%';
+  const luceMorbida = `linear-gradient(to left, rgba(255,248,235,0) ${pc(w - X1)}, rgba(255,248,235,.3) ${pc(w - X1 + (X1 - X0) * 0.08)}, rgba(255,248,235,0) ${pc(w - X1 + (X1 - X0) * 0.26)})`;
+  box.insertAdjacentHTML('beforeend', `<div class="tono-vetro luce" aria-hidden="true" style="background:${luceMorbida}"></div>`);
+  box.insertAdjacentHTML('beforeend', svg);
+  const maschera = 'url("' + img.src.replace(/"/g, '%22') + '")';
+  box.querySelectorAll('.ombra-vetro, .tono-vetro').forEach(v => { v.style.webkitMaskImage = v.style.maskImage = maschera; });
+}
+
+function campoTesto(d, campo) {
+  const t = crea('div', 'txt parte ' + campo);
+  t.dataset.parte = campo;
+  t.dataset.vuoto = SEGNAPOSTO[campo];
+  // solo la descrizione si traduce: nome e prezzo restano come sono
+  t.textContent = (campo === 'descrizione' ? tr(d[campo]) : d[campo]) || '';
+  if (!PROVA && !d[campo] && campo !== 'prezzo') t.dataset.vuoto = '';
+  return t;
+}
+
+// ---------- Aggiunte libere ----------
+
+function creaDecoro(d) {
+  const el = crea('div', 'decoro decoro-' + d.tipo);
+  el.dataset.decoro = d.id;
+  if (d.colore) el.style.color = d.colore;
+  if (d.tipo === 'testo') {
+    el.classList.add('st-' + (d.stileTesto || 'titolo'));
+    el.textContent = (d.nonTradurre ? d.testo : tr(d.testo)) || '';
+  }
+  if (d.tipo === 'ornamento') el.innerHTML = (ORNAMENTI[d.forma] || ORNAMENTI.rombo).svg;
+  if (d.tipo === 'tratto') el.innerHTML = svgTratto(d);
+  return el;
+}
+
+// Disegno libero: linea morbida che passa per i punti (curve di Catmull-Rom), nel colore del testo
+function svgTratto(d) {
+  const p = (d.punti || []).filter(q => Array.isArray(q) && q.length === 2);
+  if (p.length < 2) return '';
+  const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+  const m = 1; // margine perché lo spessore non venga tagliato
+  const x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m;
+  const w = Math.max(...xs) - Math.min(...xs) + 2 * m, h = Math.max(...ys) - Math.min(...ys) + 2 * m;
+  const pt = q => (q[0] - x0).toFixed(2) + ' ' + (q[1] - y0).toFixed(2);
+  const lista = d.chiuso ? [p[p.length - 1], ...p, p[0], p[1]] : [p[0], ...p, p[p.length - 1]];
+  let path = 'M' + pt(lista[1]);
+  // stile "dritte" o "con spigoli" della penna magica: segmenti dritti, spigoli vivi
+  if (d.spigoli) path += p.slice(1).map(q => 'L' + pt(q)).join('') + (d.chiuso ? 'Z' : '');
+  else for (let i = 1; i < lista.length - 2; i++) {
+    const a = lista[i - 1], b = lista[i], c = lista[i + 1], e = lista[i + 2];
+    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+    path += 'C' + pt(c1) + ' ' + pt(c2) + ' ' + pt(c);
+  }
+  return `<svg viewBox="0 0 ${w.toFixed(2)} ${h.toFixed(2)}" data-larghezza="${w}"><path d="${path}" fill="none" stroke="currentColor"
+    stroke-width="${d.spessore || 1.5}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="${d.spigoli ? 'miter' : 'round'}"/></svg>`;
+}
+
+// Misure e posizione delle aggiunte: in passi (1% della larghezza), quindi in pixel qui
+function posizionaDecori(p, pg) {
+  const u = p.clientWidth / 100;
+  (pg.decori || []).forEach(d => {
+    const el = p.querySelector(`.decoro[data-decoro="${d.id}"]`);
+    if (!el) return;
+    el.style.left = (d.x * u) + 'px';
+    el.style.top = (d.y * u) + 'px';
+    el.style.transform = `translate(-50%, -50%)${d.r ? ` rotate(${d.r}deg)` : ''}`;
+    const stile = { continua: 'solid', tratteggiata: 'dashed', puntini: 'dotted', doppia: 'double' }[d.stile] || 'solid';
+    if (d.tipo === 'linea') {
+      el.style.width = (d.lun * u) + 'px';
+      el.style.borderTop = `${d.stile === 'doppia' ? Math.max(3, d.spessore * 3) : d.spessore}px ${stile} currentColor`;
+    }
+    if (d.tipo === 'riquadro') {
+      el.style.width = (d.lar * u) + 'px';
+      el.style.height = (d.alt * u) + 'px';
+      el.style.border = `${d.stile === 'doppia' ? Math.max(3, d.spessore * 3) : d.spessore}px ${stile} currentColor`;
+      el.style.borderRadius = (d.angoli || 0) >= 50 ? '50%' : ((d.angoli || 0) * u) + 'px'; // 50 = ovale
+      el.classList.toggle('riempito', !!d.riempito);
+    }
+    if (d.tipo === 'testo') {
+      el.style.fontSize = (d.g * u) + 'px';
+      el.style.width = d.lar ? (d.lar * u) + 'px' : '';   // larghezza del testo: va a capo prima
+      el.style.whiteSpace = d.lar ? 'pre-wrap' : '';
+      el.style.overflowWrap = d.lar ? 'normal' : '';
+      el.style.lineHeight = d.interlinea ? String(d.interlinea) : '';
+      applicaPeso(el, d.peso, 1);
+    }
+    // abbellimenti e disegni liberi: larghezza e lunghezza li allargano o allungano (sx, sy), spessore del tratto
+    if (d.tipo === 'ornamento' || d.tipo === 'tratto') {
+      const svg = el.querySelector('svg');
+      if (svg) {
+        const vb = svg.viewBox.baseVal;
+        const base = d.tipo === 'ornamento' ? d.g * u : parseFloat(svg.dataset.larghezza) * (d.scala || 1) * u;
+        const larghezza = base * (d.sx || 1), altezza = base * (vb.height / vb.width) * (d.sy || 1);
+        el.style.width = larghezza + 'px';
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.style.height = altezza + 'px';
+        svg.querySelectorAll('path, circle, ellipse').forEach(f => {
+          if (d.spessore) {
+            f.setAttribute('vector-effect', 'non-scaling-stroke');
+            if (!f.getAttribute('stroke')) f.setAttribute('stroke', 'currentColor');
+            f.setAttribute('stroke-width', d.spessore);
+          }
+        });
+      }
+    }
+  });
+}
+
+// ---------- Posizioni dei drink ----------
+// Gli spostamenti sono in "passi": 1 passo = 1% della larghezza della pagina (vedi menu-dati.js).
+// Così restano proporzionati su schermi diversi.
+
+const offDi = (v, parte) => (v.off && v.off[parte]) || { x: 0, y: 0 };
+
+// Grandezza (s, 1 = normale) e rotazione (r, gradi) di un elemento: voce.forma[parte]
+const formaDi = (v, parte) => ({ s: 1, r: 0, ...((v.forma && v.forma[parte]) || {}) });
+
+// Spostamento + rotazione con transform; grandezza con "zoom", così testi e foto più grandi
+// occupano davvero più spazio e non finiscono sopra agli altri. Dentro un elemento ingrandito
+// anche lo spostamento verrebbe ingrandito: per questo si divide per la grandezza.
+function trasforma(el, x, y, f, scalaSopra) {
+  const z = f.s * scalaSopra;
+  el.style.zoom = f.s !== 1 ? f.s : '';
+  const parti = [];
+  if (x || y) parti.push(`translate(${x / z}px, ${y / z}px)`);
+  if (f.r) parti.push(`rotate(${f.r}deg)`);
+  el.style.transform = parti.join(' ');
+}
+
+// Spessore delle lettere a livelli: -1 sottile, 0 normale, 1 grassetto, 2-4 grassetto sempre più marcato
+// (Times New Roman ha solo normale e grassetto: oltre si aggiunge un contorno sottile alle lettere)
+function applicaPeso(el, livello, z) {
+  if (livello === undefined || livello === null) { el.style.fontWeight = ''; el.style.webkitTextStroke = ''; return; }
+  el.style.fontWeight = livello < 0 ? '300' : livello === 0 ? '400' : '700';
+  el.style.webkitTextStroke = livello >= 2 ? ((livello - 1) * 0.35 / (z || 1)) + 'px currentColor' : '';
+}
+
+// Misure scelte nell'officina per una parte del drink: voce.misure[parte] = { lar, lun, spes } (vedi menu-dati.js)
+const misureDi = (v, parte) => (v.misure && v.misure[parte]) || {};
+
+function posiziona(w, v, r) {
+  const u = r.width / 100;
+  const t = offDi(v, 'tutto'), ft = formaDi(v, 'tutto'), mt = misureDi(v, 'tutto');
+  trasforma(w, (v.dx || 0) * r.width + t.x * u, (v.dy || 0) * r.height + t.y * u, ft, 1);
+  // tutto il drink: larghezza del blocco (% della colonna) e spazio occupato in altezza
+  w.style.width = mt.lar ? mt.lar + '%' : '';
+  w.style.justifySelf = mt.lar ? 'center' : '';
+  w.style.minHeight = mt.lun ? (mt.lun * u / ft.s) + 'px' : '';
+  w.querySelectorAll('.parte').forEach(el => {
+    const p = el.dataset.parte, o = offDi(v, p), f = formaDi(v, p), m = misureDi(v, p);
+    trasforma(el, o.x * u, o.y * u, f, ft.s);
+    const z = f.s * ft.s; // dentro un elemento ingrandito anche le misure verrebbero ingrandite
+    if (p === 'foto') {
+      el.style.width = m.lar ? (m.lar * u / z) + 'px' : '';
+      el.style.height = m.lun ? (m.lun * u / z) + 'px' : '';
+      el.style.aspectRatio = m.lun ? 'auto' : '';
+      el.style.border = m.spes ? (m.spes / z) + 'px solid currentColor' : '';
+    } else {
+      el.style.width = m.lar ? (m.lar * u / z) + 'px' : '';
+      el.style.flex = m.lar ? '0 0 auto' : '';
+      el.style.whiteSpace = m.lar ? 'normal' : '';
+      el.style.overflowWrap = m.lar ? 'normal' : ''; // le parole non si spezzano: si va a capo tra una parola e l'altra
+      el.style.lineHeight = m.lun ? String(m.lun) : '';
+      applicaPeso(el, m.spes !== undefined && m.spes !== null ? m.spes : mt.spes, z);
+    }
+  });
+}
+
+function applicaPosizioni() {
+  contenitore.querySelectorAll('.pagina[data-id]').forEach(p => {
+    const pg = stato.pagine.find(x => x.id === p.dataset.id);
+    const r = p.getBoundingClientRect();
+    p.querySelectorAll('.voce').forEach(w => {
+      const v = pg.voci.find(x => x.drink === w.dataset.drink);
+      if (v) posiziona(w, v, r);
+    });
+    posizionaDecori(p, pg);
+    p.querySelectorAll('.foto-box.ritagliata').forEach(b => b._ombre && b._ombre());
+  });
+}
+
+// ---------- Selezione e linee guida (solo nella prova) ----------
+
+const paginaProva = () => contenitore.querySelector('.pagina[data-id]');
+const voceDi = id => stato.pagine[0] && stato.pagine[0].voci.find(v => v.drink === id);
+const decoroDi = id => stato.pagine[0] && (stato.pagine[0].decori || []).find(d => d.id === id);
+const TUTTI = '*'; // sel.drink = '*': la stessa parte in tutti i drink della pagina
+
+// Elementi selezionati: [{ w: voce, v: dati della voce, el: elemento }] oppure [{ el, d: aggiunta }].
+// Gli elementi nascosti (es. foto non mostrata) non contano.
+function selezionati() {
+  if (!sel) return [];
+  if (sel.decoro) {
+    const d = decoroDi(sel.decoro);
+    const el = d && contenitore.querySelector(`.decoro[data-decoro="${d.id}"]`);
+    return el ? [{ el, d }] : [];
+  }
+  const voci = sel.drink === TUTTI ? [...contenitore.querySelectorAll('.voce')]
+    : [contenitore.querySelector(`.voce[data-drink="${sel.drink}"]`)].filter(Boolean);
+  return voci.map(w => ({ w, v: voceDi(w.dataset.drink),
+      el: sel.parte === 'tutto' ? w : w.querySelector(`.parte[data-parte="${sel.parte}"]`) }))
+    .filter(x => x.v && x.el && x.el.getBoundingClientRect().width);
+}
+
+// Evidenzia gli elementi selezionati e li porta in vista (scorrendo la pagina di prova)
+function mostraSelezione(portaInVista) {
+  contenitore.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
+  const s = selezionati();
+  const p = paginaProva();
+  if (!p) return;
+  s.forEach(x => x.el.classList.add('sel'));
+  disegnaGuide(p, s);
+  // misure vere dell'elemento scelto (in passi): l'officina parte da queste quando si cambia una misura
+  if (s.length) {
+    const el = s[0].el, u = p.clientWidth / 100;
+    const r = el.getBoundingClientRect(), st = getComputedStyle(el);
+    const fs = parseFloat(st.fontSize) || 16, lh = parseFloat(st.lineHeight);
+    parent.postMessage({ tipo: 'misure', sel, lar: +(r.width / u).toFixed(1), lun: +(r.height / u).toFixed(1),
+      interlinea: +((isNaN(lh) ? fs * 1.2 : lh) / fs).toFixed(2) }, location.origin);
+  }
+  if (portaInVista && s.length) {
+    const r = s[0].el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    if (r.top < pr.top + 40 || r.bottom > pr.bottom - 40) p.scrollTop += r.top - pr.top - pr.height / 3;
+  }
+}
+
+// Margini della pagina (dove inizia e finisce il contenuto) e centro, in pixel dalla pagina
+function margini(p) {
+  const st = getComputedStyle(p.querySelector('.contenuto'));
+  const W = p.clientWidth, H = p.clientHeight;
+  return { sx: parseFloat(st.paddingLeft), dx: W - parseFloat(st.paddingRight), centro: W / 2, W, H,
+           alto: parseFloat(st.paddingTop), basso: H - parseFloat(st.paddingBottom) };
+}
+
+// Linee guida: margini e centro (tratteggiate); in arancione quelle su cui l'elemento è allineato,
+// in rosso il margine superato.
+function disegnaGuide(p, s) {
+  const g = p.querySelector('.guide');
+  if (!g) return;
+  g.innerHTML = '';
+  if (!s || !s.length) return;
+  g.style.height = p.scrollHeight + 'px';
+  const m = margini(p), pr = p.getBoundingClientRect();
+  const allineati = new Set();
+  let fuoriSx = false, fuoriDx = false;
+  s.forEach(({ el }) => {
+    const r = el.getBoundingClientRect();
+    const sx = r.left - pr.left, dx = r.right - pr.left, c = sx + r.width / 2;
+    if (Math.abs(sx - m.sx) < 1) allineati.add('sx');
+    if (Math.abs(dx - m.dx) < 1) allineati.add('dx');
+    if (Math.abs(c - m.centro) < 1) allineati.add('centro');
+    if (sx < m.sx - 1) fuoriSx = true;
+    if (dx > m.dx + 1) fuoriDx = true;
+  });
+  const linea = (x, classi) => { const l = crea('div', 'guida ' + classi); l.style.left = x + 'px'; g.appendChild(l); };
+  linea(m.sx, 'margine' + (allineati.has('sx') ? ' attiva' : '') + (fuoriSx ? ' fuori' : ''));
+  linea(m.dx, 'margine' + (allineati.has('dx') ? ' attiva' : '') + (fuoriDx ? ' fuori' : ''));
+  linea(m.centro, 'centro' + (allineati.has('centro') ? ' attiva' : ''));
+}
+
+function leggiOff(v, parte, p) {
+  v.off = v.off || {};
+  if (parte === 'tutto' && (v.dx || v.dy)) {
+    // spostamento fatto con la versione di prima: diventa in passi
+    const W = p.clientWidth, H = p.clientHeight, t = offDi(v, 'tutto');
+    v.off.tutto = { x: +(t.x + (v.dx || 0) * 100).toFixed(2), y: +(t.y + (v.dy || 0) * H * 100 / W).toFixed(2) };
+    v.dx = 0; v.dy = 0;
+  }
+  return { ...offDi(v, parte) };
+}
+
+// Allinea (comando dall'officina): in orizzontale al margine sinistro, al centro o al margine destro;
+// le aggiunte anche in verticale (in alto, a metà, in basso). Con "Tutti" ogni drink per conto suo.
+function allinea(dove) {
+  const p = paginaProva(), s = selezionati();
+  if (!p || !s.length) return;
+  const m = margini(p), u = m.W / 100, pr = p.getBoundingClientRect();
+  s.forEach(({ w, v, el, d }) => {
+    if (d) {
+      const r = el.getBoundingClientRect();
+      if (dove === 'sinistra') d.x = +((m.sx + r.width / 2) / u).toFixed(2);
+      if (dove === 'centro') d.x = 50;
+      if (dove === 'destra') d.x = +((m.dx - r.width / 2) / u).toFixed(2);
+      if (dove === 'alto') d.y = +((m.alto + r.height / 2) / u).toFixed(2);
+      if (dove === 'mezzo') d.y = +((m.H / 2) / u).toFixed(2);
+      if (dove === 'basso') d.y = +((m.basso - r.height / 2) / u).toFixed(2);
+      return;
+    }
+    if (!['sinistra', 'centro', 'destra'].includes(dove)) return;
+    const o = leggiOff(v, sel.parte, p);
+    posiziona(w, v, pr);
+    const r = el.getBoundingClientRect();
+    const sinistra = r.left - pr.left;
+    const spost = dove === 'sinistra' ? m.sx - sinistra
+      : dove === 'destra' ? m.dx - (sinistra + r.width)
+      : m.centro - (sinistra + r.width / 2);
+    v.off[sel.parte] = { x: +(o.x + spost / u).toFixed(2), y: o.y };
+    posiziona(w, v, pr);
+  });
+  posizionaDecori(p, stato.pagine[0]);
+  mostraSelezione();
+  inviaBozza();
+}
+
+// ---------- Navigazione ----------
+
+function indiceCorrente() {
+  const w = contenitore.clientWidth || 1;
+  return Math.max(0, Math.min(contenitore.children.length - 1, Math.round(contenitore.scrollLeft / w)));
+}
+
+function vaiA(i, morbido) {
+  contenitore.scrollTo({ left: i * contenitore.clientWidth, behavior: morbido ? 'smooth' : 'auto' });
+}
+
+function disegnaPuntini() {
+  const nav = $('puntini');
+  nav.innerHTML = '';
+  const n = contenitore.children.length;
+  if (n < 2) return;
+  for (let i = 0; i < n; i++) {
+    const b = crea('button');
+    b.setAttribute('aria-label', 'Vai alla pagina ' + (i + 1));
+    b.addEventListener('click', () => vaiA(i, true));
+    nav.appendChild(b);
+  }
+}
+
+function aggiornaComandi() {
+  const i = indiceCorrente();
+  const p = contenitore.children[i];
+  const scuro = !!(p && p.dataset.scuro);
+  // lo sfondo animato si muove solo nella pagina che si sta guardando (nella prova c'è una pagina sola)
+  [...contenitore.children].forEach((x, j) => x.classList.toggle('in-vista', PROVA || j === i));
+  $('puntini').querySelectorAll('button').forEach((b, j) => {
+    const attivo = j === i;
+    b.classList.toggle('attivo', attivo);
+    b.style.background = scuro ? (attivo ? 'rgba(246,241,234,.85)' : 'rgba(246,241,234,.3)') : '';
+  });
+}
+
+let timerScroll = null;
+contenitore.addEventListener('scroll', () => {
+  clearTimeout(timerScroll);
+  timerScroll = setTimeout(aggiornaComandi, 60);
+});
+
+$('frecciaSx').addEventListener('click', () => vaiA(Math.max(0, indiceCorrente() - 1), true));
+$('frecciaDx').addEventListener('click', () => vaiA(Math.min(contenitore.children.length - 1, indiceCorrente() + 1), true));
+
+let indicePrimaDelResize = 0;
+let timerResize = null;
+window.addEventListener('resize', () => {
+  if (timerResize === null) indicePrimaDelResize = indiceCorrente();
+  clearTimeout(timerResize);
+  timerResize = setTimeout(() => {
+    timerResize = null;
+    applicaPosizioni();
+    vaiA(indicePrimaDelResize, false);
+    if (PROVA) mostraSelezione();
+  }, 150);
+});
+
+// ---------- Collegamento con l'officina e con il PC ----------
+
+function ricarica(nuovo) {
+  const i = indiceCorrente();
+  stato = nuovo;
+  disegna(i);
+  vaiA(Math.min(i, contenitore.children.length - 1), false);
+}
+
+if (PROVA) {
+  // Dall'officina: { tipo: 'bozza', pagina, drink: { id: drink }, sel } e { tipo: 'allinea', dove }
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.tipo === 'bozza') {
+      const p = paginaProva();
+      const scorrimento = p ? p.scrollTop : 0;
+      const nuovaSel = JSON.stringify(e.data.sel || null) !== JSON.stringify(sel);
+      stato = { versione: 2, pagine: [e.data.pagina], drink: Object.values(e.data.drink), traduzioni: e.data.traduzioni || {} };
+      lingua = e.data.lingua || 'it'; // lingua scelta nell'officina per controllare le traduzioni
+      sel = e.data.sel || null;
+      disegna(0);
+      const q = paginaProva();
+      if (q) q.scrollTop = scorrimento; // ridisegnando, la pagina di prova resta dov'era
+      mostraSelezione(nuovaSel);
+    }
+    if (e.data.tipo === 'allinea') allinea(e.data.dove);
+  });
+
+  // Trascinare l'aggiunta scelta (linea, disegno, scritta...) con il dito. Tutto il resto del foglio continua
+  // solo a scorrere. Si "prende" l'aggiunta toccandola o toccando vicino (entro 18 px, così anche una linea sottile
+  // si prende bene); per i riquadri grandi solo vicino al bordo, così dentro si può ancora scorrere.
+  const VICINO = 18;
+  let presa = null; // { d, x0, y0, dx0, dy0, u, mosso }
+  const provaPresa = (x, y) => {
+    const s = selezionati();
+    if (!s.length || !s[0].d) return null;
+    const { el, d } = s[0], r = el.getBoundingClientRect();
+    const dentro = x > r.left - VICINO && x < r.right + VICINO && y > r.top - VICINO && y < r.bottom + VICINO;
+    if (!dentro) return null;
+    if (d.tipo === 'riquadro' && r.width > 3 * VICINO && r.height > 3 * VICINO) {
+      const interno = x > r.left + VICINO && x < r.right - VICINO && y > r.top + VICINO && y < r.bottom - VICINO;
+      if (interno) return null;
+    }
+    const p = paginaProva();
+    return { d, x0: x, y0: y, dx0: d.x, dy0: d.y, u: p.clientWidth / 100, mosso: false };
+  };
+  const muoviPresa = (x, y) => {
+    const p = paginaProva();
+    if (!presa || !p) return;
+    const nx = presa.dx0 + (x - presa.x0) / presa.u, ny = presa.dy0 + (y - presa.y0) / presa.u;
+    presa.d.x = Math.max(0, Math.min(100, Math.round(nx * 2) / 2));   // mezzi passi
+    presa.d.y = Math.max(0, Math.round(ny * 2) / 2);
+    presa.mosso = true;
+    posizionaDecori(p, stato.pagine[0]);
+    mostraSelezione();
+  };
+  const lasciaPresa = () => {
+    if (presa && presa.mosso) inviaBozza();
+    presa = null;
+    document.body.classList.remove('trascino');
+  };
+  contenitore.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { presa = null; return; }
+    const t = e.touches[0];
+    presa = provaPresa(t.clientX, t.clientY);
+    if (presa) document.body.classList.add('trascino');
+  }, { passive: true });
+  contenitore.addEventListener('touchmove', e => {
+    if (!presa) return;
+    e.preventDefault(); // il dito sposta l'aggiunta invece di far scorrere
+    const t = e.touches[0];
+    muoviPresa(t.clientX, t.clientY);
+  }, { passive: false });
+  contenitore.addEventListener('touchend', lasciaPresa);
+  contenitore.addEventListener('touchcancel', lasciaPresa);
+  // col mouse (officina aperta sul PC)
+  contenitore.addEventListener('mousedown', e => { presa = provaPresa(e.clientX, e.clientY); if (presa) { e.preventDefault(); document.body.classList.add('trascino'); } });
+  window.addEventListener('mousemove', e => { if (presa) muoviPresa(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', lasciaPresa);
+  parent.postMessage({ tipo: 'pronto' }, location.origin);
+} else if (PUBBLICATO) {
+  disegna(0);
+} else {
+  // Se l'officina (aperta in un'altra scheda) cambia il menu, la pagina si aggiorna da sola
+  window.addEventListener('storage', e => { if (e.key === CHIAVE) { ricarica(caricaMenu()); controllaTurno(true); } });
+  disegna(0);
+  // Drink finiti nel turno (dati/turno.json sul PC): spariscono dal menu dei clienti.
+  // Si ricontrolla ogni 20 secondi e quando si torna sulla pagina.
+  let finitiPrima = '';
+  async function controllaTurno(forza) {
+    try {
+      const r = await fetch('/api/turno', { cache: 'no-store' });
+      if (!r.ok) return;
+      const finiti = (await r.json()).finiti || [];
+      const chiave = finiti.slice().sort().join(',');
+      if (chiave === finitiPrima && !forza) return;
+      finitiPrima = chiave;
+      stato.drink.forEach(d => { d.finito = finiti.includes(d.id); });
+      ricarica(stato);
+    } catch (e) { /* PC non raggiungibile: resta com'è */ }
+  }
+  controllaTurno(true);
+  setInterval(controllaTurno, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) controllaTurno(); });
+  // All'apertura prende la copia del PC se è più recente di quella del telefono
+  sincronizzaConPC(stato, nuovo => { ricarica(nuovo); controllaTurno(true); });
+}
+</script>
+</body>
+</html>
