@@ -45,8 +45,7 @@
     filter: url(#incastro);
   }
   /* "Bistrot" è in prospettiva: il filtro va sul contenitore, altrimenti la scritta viene sfocata */
-  .copertina .sotto.oro-vero { filter: none; }
-  .copertina .prospettiva { filter: url(#incastro); }
+  /* "Bistrot": il filtro sta sulla scritta, come per AUTENTICO (sul contenitore Safari non lo applicava, 9/12) */
   /* anche la linea con il rombo è scolpita nella targa (9/12) */
   .copertina .filetto { filter: url(#incastro); }
 
@@ -123,11 +122,12 @@
     text-transform: uppercase;
   }
   /* "Bistrot" in prospettiva, centrato: gira intorno al suo centro, la B più vicina e il resto che sale verso destra */
-  .copertina .prospettiva { perspective: 520px; }
+  /* inclinazione piana (non 3D): con la prospettiva 3D Safari non applica il filtro dello scolpito */
+  .copertina .prospettiva { }
   .copertina .sotto {
     display: inline-block; font: 400 clamp(2.8rem, 17.5vw, 6.6rem) / 1.15 "Playball", "Snell Roundhand", "Apple Chancery", cursive;
     padding: 0 .12em .1em; transform-origin: 50% 60%;
-    transform: rotateZ(-10deg) rotateY(34deg);
+    transform: rotate(-10deg) skewY(-3deg) scaleX(.86);
   }
   .copertina .scorri {
     position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 9vh); width: 34px; height: 34px;
