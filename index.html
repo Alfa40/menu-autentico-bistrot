@@ -41,12 +41,14 @@
     -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
     /* lettere appena più spesse (8/12 sera): il contorno è trasparente ma fa parte della scritta, quindi prende lo stesso
        oro (con background-clip: text) e non si vede nessuna linea */
-    -webkit-text-stroke: .022em transparent;
+    -webkit-text-stroke: .036em transparent;
     filter: url(#incastro);
   }
   /* "Bistrot" è in prospettiva: il filtro va sul contenitore, altrimenti la scritta viene sfocata */
   .copertina .sotto.oro-vero { filter: none; }
   .copertina .prospettiva { filter: url(#incastro); }
+  /* anche la linea con il rombo è scolpita nella targa (9/12) */
+  .copertina .filetto { filter: url(#incastro); }
 
   /* Targa (8/12 sera, idea del proprietario: come le targhe delle vie di Milano): lastra di marmo bianco con venature
      d'oro (immagini/marmo-targa.jpg, fatta dall'AI sul PC) posata sulla pelle; bordi smussati (luce sul bordo alto e
@@ -116,14 +118,14 @@
   .copertina .sopra {
     /* "AUTENTICO" in stampatello maiuscolo spaziato, Times grassetto (scelta del proprietario 8/12 sera, preferito a
        Cinzel, Marcellus e Montserrat); "Bistrot" resta a mano */
-    display: block; font: 700 clamp(1.7rem, 9.2vw, 3.6rem) / 1.25 var(--serif); letter-spacing: .24em;
-    padding-left: .24em; /* compensa la spaziatura dopo l'ultima lettera: la parola resta centrata */
+    display: block; font: 700 clamp(1.8rem, 10vw, 3.9rem) / 1.25 var(--serif); letter-spacing: .15em;
+    padding-left: .15em; /* compensa la spaziatura dopo l'ultima lettera: la parola resta centrata */
     text-transform: uppercase;
   }
   /* "Bistrot" in prospettiva, centrato: gira intorno al suo centro, la B più vicina e il resto che sale verso destra */
   .copertina .prospettiva { perspective: 520px; }
   .copertina .sotto {
-    display: inline-block; font: 400 clamp(2.6rem, 16vw, 6rem) / 1.15 "Playball", "Snell Roundhand", "Apple Chancery", cursive;
+    display: inline-block; font: 400 clamp(2.8rem, 17.5vw, 6.6rem) / 1.15 "Playball", "Snell Roundhand", "Apple Chancery", cursive;
     padding: 0 .12em .1em; transform-origin: 50% 60%;
     transform: rotateZ(-10deg) rotateY(34deg);
   }
@@ -578,25 +580,38 @@ function paginaCopertina() {
   const p = crea('section', 'pagina copertina');
   p.dataset.scuro = '1';
   p.setAttribute('aria-label', [c.sopra, c.sotto].filter(Boolean).join(' '));
-  // filtro "incastro": oro puro incassato nella targa di marmo, senza contorno (scelta del proprietario 8/12 sera); ombra interna sul bordo alto (la pelle fa ombra sulla pietra);
-  //   luce sottile sul bordo basso (lucidatura della pietra)
+  // filtro 'incastro' (dal 9/12: lettere SCOLPITE nella targa, scelta del proprietario): ogni tratto è un solco a V
+  // tagliato a scalpello nel marmo e dorato. L'altezza è il contrario della forma sfumata della lettera (più profondo al
+  // centro del tratto): la luce da in alto a destra illumina la faccia del solco rivolta verso di lei (in basso a sinistra)
+  // e lascia in ombra quella opposta; un riflesso caldo sull'oro delle facce illuminate.
   p.innerHTML =
-    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="incastro" x="-10%" y="-20%" width="120%" height="140%">' +
-      '<feOffset in="SourceGraphic" result="spesso"/>' +
-      '<feColorMatrix in="spesso" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="spessoA"/>' +
-      '<feOffset in="spessoA" dx="-2.2" dy="2.8" result="giu"/><feGaussianBlur in="giu" stdDeviation="1.4" result="giuM"/>' +
-      '<feComposite in="spessoA" in2="giuM" operator="out" result="alto0"/>' +
-      '<feFlood flood-color="#24160a" flood-opacity=".95"/><feComposite in2="alto0" operator="in" result="ombraIn"/>' +
-      '<feOffset in="spessoA" dx="1.3" dy="-1.5" result="su"/><feGaussianBlur in="su" stdDeviation=".6" result="suM"/>' +
-      '<feComposite in="spessoA" in2="suM" operator="out" result="basso0"/>' +
-      '<feFlood flood-color="#fff8e6" flood-opacity=".85"/><feComposite in2="basso0" operator="in" result="luceIn"/>' +
-      // rilievo del metallo: bordi delle lettere arrotondati che prendono la luce da in alto a destra
-      '<feGaussianBlur in="spessoA" stdDeviation="1.6" result="forma"/>' +
-      '<feSpecularLighting in="forma" surfaceScale="3.5" specularConstant="1.1" specularExponent="18" lighting-color="#fff4d6" result="riflesso0">' +
-        '<feDistantLight azimuth="315" elevation="42"/></feSpecularLighting>' +
-      '<feComposite in="riflesso0" in2="spessoA" operator="in" result="riflesso"/>' +
-      '<feComposite in="spesso" in2="riflesso" operator="arithmetic" k2="1" k3=".3" result="metallo"/>' +
-      '<feMerge><feMergeNode in="metallo"/><feMergeNode in="ombraIn"/><feMergeNode in="luceIn"/></feMerge>' +
+    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="incastro" x="-20%" y="-30%" width="140%" height="160%">' +
+      // solco a V con facce piane e spigolo vivo al centro (9/12): la profondità cresce in linea retta dal bordo al centro
+      // del tratto, fatta sommando la lettera via via assottigliata (8 passi, fino a 5 px dal bordo), appena ammorbidita
+      '<feMorphology in="SourceAlpha" operator="erode" radius="0.7" result="e1"/>' +
+      '<feMorphology in="SourceAlpha" operator="erode" radius="1.4" result="e2"/>' +
+      '<feMorphology in="SourceAlpha" operator="erode" radius="2.1" result="e3"/>' +
+      '<feMorphology in="SourceAlpha" operator="erode" radius="2.8" result="e4"/>' +
+      '<feMorphology in="SourceAlpha" operator="erode" radius="3.5" result="e5"/>' +
+      '<feMorphology in="SourceAlpha" operator="erode" radius="4.2" result="e6"/>' +
+      '<feMorphology in="SourceAlpha" operator="erode" radius="4.9" result="e7"/>' +
+      '<feComposite in="SourceAlpha" in2="e1" operator="arithmetic" k2="0.1250" k3="0.1250" result="p1"/>' +
+      '<feComposite in="p1" in2="e2" operator="arithmetic" k2="1" k3="0.1250" result="p2"/>' +
+      '<feComposite in="p2" in2="e3" operator="arithmetic" k2="1" k3="0.1250" result="p3"/>' +
+      '<feComposite in="p3" in2="e4" operator="arithmetic" k2="1" k3="0.1250" result="p4"/>' +
+      '<feComposite in="p4" in2="e5" operator="arithmetic" k2="1" k3="0.1250" result="p5"/>' +
+      '<feComposite in="p5" in2="e6" operator="arithmetic" k2="1" k3="0.1250" result="p6"/>' +
+      '<feComposite in="p6" in2="e7" operator="arithmetic" k2="1" k3="0.1250" result="p7"/>' +
+      '<feGaussianBlur in="p7" stdDeviation=".35" result="sfumata"/>' +
+      '<feComponentTransfer in="sfumata" result="solco"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>' +
+      '<feDiffuseLighting in="solco" surfaceScale="4.5" diffuseConstant="1.15" lighting-color="#fff" result="facce">' +
+        '<feDistantLight azimuth="315" elevation="38"/></feDiffuseLighting>' +
+      '<feComposite in="SourceGraphic" in2="facce" operator="arithmetic" k1="1.15" k2=".32" result="oroFacce"/>' +
+      '<feComposite in="oroFacce" in2="SourceAlpha" operator="in" result="oroDentro"/>' +
+      '<feSpecularLighting in="solco" surfaceScale="4.5" specularConstant=".9" specularExponent="30" lighting-color="#fff3d0" result="lucido0">' +
+        '<feDistantLight azimuth="315" elevation="38"/></feSpecularLighting>' +
+      '<feComposite in="lucido0" in2="SourceAlpha" operator="in" result="lucido"/>' +
+      '<feComposite in="oroDentro" in2="lucido" operator="arithmetic" k2="1" k3=".5"/>' +
     '</filter></svg>' +
     '<div class="bordi" aria-hidden="true"></div>' +
     '<svg class="scorri" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
