@@ -167,15 +167,23 @@
   /* PROVA (8/12 sera): menu come pagina continua, solo con ?scorrimento=orizzontale o ?scorrimento=verticale.
      Le pagine non hanno più il loro colore pieno: lo sfondo è una sola sfumatura sul contenitore (sfumaPagine),
      che passa da un colore al successivo dove le pagine si toccano; la pelle della copertina sfuma nel primo colore. */
-  body.scorre-orizzontale .pagine, body.scorre-verticale .pagine { background-attachment: local; background-repeat: no-repeat; }
+  body.scorre-orizzontale .pagine { background-attachment: local; background-repeat: no-repeat; }
   body.scorre-orizzontale .pagine { scroll-snap-type: none; }
-  body.scorre-orizzontale .pagina:not(.copertina), body.scorre-verticale .pagina:not(.copertina) { background-color: transparent !important; }
-  body.scorre-verticale .pagine { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: none; }
-  body.scorre-verticale .pagina { flex: 0 0 auto; height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+  body.scorre-orizzontale .pagina:not(.copertina) { background-color: transparent !important; }
+  /* Verticale (il modo normale dal 9/12): scorre la pagina intera del browser, non un riquadro (su iPhone è più fluido).
+     Ogni pagina ha il suo colore pieno; sotto ogni pagina un "ponte" alto 45vh (::after) con la sfumatura dal suo colore
+     a quello della pagina dopo (--colore-pagina, --colore-dopo: li mette sfumaPagine). Niente sfondo gigante da ridisegnare. */
+  html.scorre-verticale, html.scorre-verticale body { height: auto; overflow-x: hidden; overflow-y: auto; }
+  body.scorre-verticale .pagine { display: block; height: auto; overflow: visible; scroll-snap-type: none; }
+  body.scorre-verticale .pagina { height: auto; min-height: 100vh; min-height: 100svh; overflow: visible; margin-bottom: 45vh; }
+  body.scorre-verticale .copertina { overflow: visible; }
+  body.scorre-verticale .pagina:last-child { margin-bottom: 0; }
+  body.scorre-verticale .pagina::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 45vh;
+    background: linear-gradient(to bottom, var(--colore-pagina, #0d0b0a), var(--colore-dopo, #0d0b0a)); pointer-events: none; }
+  body.scorre-verticale .pagina:last-child::after { display: none; }
   body.scorre-verticale .freccia, body.scorre-verticale .puntini { display: none !important; }
   /* spazio tra le pagine (scelta del proprietario 8/12 sera): la sfumatura sta solo lì, ogni pagina resta di colore pieno */
   body.scorre-orizzontale .pagine { gap: 45vw; }
-  body.scorre-verticale .pagine { gap: 45vh; }
   /* la luce satinata in cima a ogni pagina farebbe vedere dove comincia la pagina */
   body.scorre-orizzontale .pagina::before, body.scorre-verticale .pagina::before { display: none; }
   body.scorre-verticale .copertina .scorri { transform: rotate(90deg); animation: none; }
@@ -531,7 +539,7 @@ function disegna(indice) {
   if (indice != null) vaiA(indice, false);
   aggiornaComandi();
   if (PROVA) mostraSelezione();
-  if (osservaPagine) { [...contenitore.children].forEach(c => osservaPagine.observe(c)); sfumaPagine(); }
+  if (SCORRIMENTO) { if (osservaPagine) [...contenitore.children].forEach(c => osservaPagine.observe(c)); sfumaPagine(); }
 }
 
 // Sfondo animato: disegni presi dai drink della pagina (oggettiDellaPagina in menu-dati.js) che vagano piano.
@@ -1287,7 +1295,7 @@ function indiceCorrente() {
   if (SCORRIMENTO) {
     // la pagina più vicina al centro dello schermo (tra le pagine c'è uno spazio)
     const vert = SCORRIMENTO === 'verticale';
-    const centro = vert ? contenitore.scrollTop + contenitore.clientHeight / 2 : contenitore.scrollLeft + contenitore.clientWidth / 2;
+    const centro = vert ? window.scrollY + window.innerHeight / 2 : contenitore.scrollLeft + contenitore.clientWidth / 2;
     let migliore = 0, dist = Infinity;
     [...contenitore.children].forEach((p, i) => {
       const m = vert ? p.offsetTop + p.offsetHeight / 2 : p.offsetLeft + p.offsetWidth / 2;
@@ -1302,8 +1310,8 @@ function indiceCorrente() {
 function vaiA(i, morbido) {
   if (SCORRIMENTO) {
     const p = contenitore.children[i];
-    const dove = SCORRIMENTO === 'verticale' ? { top: p ? p.offsetTop : 0 } : { left: p ? p.offsetLeft : 0 };
-    contenitore.scrollTo({ ...dove, behavior: morbido ? 'smooth' : 'auto' });
+    if (SCORRIMENTO === 'verticale') { window.scrollTo({ top: p ? p.offsetTop : 0, behavior: morbido ? 'smooth' : 'auto' }); return; }
+    contenitore.scrollTo({ left: p ? p.offsetLeft : 0, behavior: morbido ? 'smooth' : 'auto' });
     return;
   }
   contenitore.scrollTo({ left: i * contenitore.clientWidth, behavior: morbido ? 'smooth' : 'auto' });
@@ -1315,6 +1323,16 @@ let osservaPagine = null;
 function sfumaPagine() {
   if (!SCORRIMENTO) return;
   const vert = SCORRIMENTO === 'verticale';
+  if (vert) {
+    // ogni pagina sa il suo colore e quello della pagina dopo: il ponte sotto di lei (::after) sfuma dall'uno all'altro
+    const figli = [...contenitore.children];
+    figli.forEach((p, i) => {
+      const col = q => (q && q.dataset.colore) || '#0d0b0a';
+      p.style.setProperty('--colore-pagina', col(p));
+      p.style.setProperty('--colore-dopo', col(figli[i + 1]));
+    });
+    return;
+  }
   const pagine = [...contenitore.children].filter(p => p.dataset.colore || p.classList.contains('copertina'));
   if (!pagine.length) return;
   const fermate = [];
@@ -1327,9 +1345,12 @@ function sfumaPagine() {
 }
 if (SCORRIMENTO) {
   document.body.classList.add('scorre-' + SCORRIMENTO);
+  document.documentElement.classList.add('scorre-' + SCORRIMENTO);
+  // nel verticale scorre la finestra: si aggiornano lingua, pagina in vista e sfondo animato da qui
+  if (SCORRIMENTO === 'verticale') window.addEventListener('scroll', () => { clearTimeout(timerScroll); timerScroll = setTimeout(aggiornaComandi, 120); }, { passive: true });
   // le pagine cambiano misura quando si caricano foto e caratteri: si rifà la sfumatura
   let timerSfuma = null;
-  osservaPagine = new ResizeObserver(() => { clearTimeout(timerSfuma); timerSfuma = setTimeout(sfumaPagine, 80); });
+  if (SCORRIMENTO === 'orizzontale') osservaPagine = new ResizeObserver(() => { clearTimeout(timerSfuma); timerSfuma = setTimeout(sfumaPagine, 80); });
   window.addEventListener('load', sfumaPagine);
 }
 
