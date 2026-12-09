@@ -390,6 +390,18 @@
   .pagina:not(.in-vista) .sfondo-vivo .oggetto { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) { .sfondo-vivo .oggetto { animation: none; } }
   @media print { .sfondo-vivo { display: none; } }
+  /* sfondo continuo del verticale (sfondoContinuo): un solo strato lungo tutto il menu, sopra i colori delle pagine e
+     degli spazi con le sfumature, sotto ai drink (.contenuto ha z-index 1) */
+  .sfondo-continuo { position: absolute; left: 0; top: 0; width: 100%; z-index: 0; overflow: hidden; pointer-events: none; }
+  .sfondo-continuo .tratto-sfondo { position: absolute; left: 0; width: 100%; }
+  .sfondo-continuo .oggetto { position: absolute; display: block; opacity: var(--op, .14);
+    animation: vaga var(--dur, 30s) ease-in-out var(--rit, 0s) infinite; }
+  .sfondo-continuo .oggetto svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .sfondo-continuo .fermo .oggetto { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .sfondo-continuo .oggetto { animation: none; } }
+  @media print { .sfondo-continuo { display: none; } }
+  /* titolo della pagina ed etichetta sopra ai disegnini */
+  body.scorre-verticale .intestazione, body.scorre-verticale .etichetta-esempio { z-index: 1; }
   .decoro-riquadro { z-index: 0; }
   .decoro-linea, .decoro-testo, .decoro-ornamento, .decoro-tratto { z-index: 3; }
   .decoro-riquadro.riempito { background: color-mix(in srgb, currentColor 12%, transparent); }
@@ -561,7 +573,89 @@ function disegna(indice) {
   aggiornaComandi();
   if (PROVA) mostraSelezione();
   if (SCORRIMENTO) { if (osservaPagine) [...contenitore.children].forEach(c => osservaPagine.observe(c)); sfumaPagine(); }
+  sfondoContinuo();
 }
+
+// Sfondo animato CONTINUO (dal 9/12, scelta del proprietario: "come una lunga pagina unica"): nel verticale i disegnini
+// non stanno più dentro le singole pagine ma in un unico strato lungo tutto il menu, dalla fine della copertina all'ultima
+// pagina, anche negli spazi con le sfumature. Ogni tratto (pagina + spazio sotto di lei) ha i disegni dei suoi drink e il
+// colore del testo della sua pagina (nella metà bassa dello spazio quello della pagina dopo). Quantità: quella più alta
+// scelta nelle pagine (Vivace 22 per schermata, Leggero 12); se nessuna pagina ha lo sfondo animato non c'è.
+// Si muovono solo i tratti che si vedono sullo schermo.
+let strato = null, osservaStrato = null;
+function sfondoContinuo() {
+  if (strato) { strato.remove(); strato = null; }
+  if (osservaStrato) { osservaStrato.disconnect(); osservaStrato = null; }
+  if (SCORRIMENTO !== 'verticale' || PROVA) return;
+  const pagine = pagineMostrate();
+  const livelli = pagine.map(pg => pg.sfondoAnimato);
+  const vivace = livelli.includes('vivace');
+  if (!vivace && !livelli.includes('leggero')) return;
+  const figli = [...contenitore.children];
+  const datiDi = p => p && p.dataset.id ? pagine.find(pg => pg.id === p.dataset.id) : null;
+  const testoDi = p => (p && p.style.getPropertyValue('--testo')) || '#f3ead8';
+  const H = window.innerHeight || 800;
+  strato = crea('div', 'sfondo-continuo');
+  strato.setAttribute('aria-hidden', 'true');
+  let fine = 0;
+  figli.forEach((p, i) => {
+    const dopo = figli[i + 1];
+    const copertina = p.classList.contains('copertina');
+    const pg = datiDi(copertina ? dopo : p);
+    if (!pg) return;
+    const alto = copertina ? p.offsetTop + p.offsetHeight : p.offsetTop;
+    const basso = dopo ? dopo.offsetTop : p.offsetTop + p.offsetHeight;
+    const h = basso - alto;
+    if (h < 20) return;
+    // metà dello spazio sotto la pagina: da lì in giù il colore della pagina dopo
+    const finePagina = copertina ? alto : p.offsetTop + p.offsetHeight;
+    const cambio = ((finePagina + basso) / 2 - alto) / h;
+    const tratto = crea('div', 'tratto-sfondo');
+    tratto.style.top = alto + 'px';
+    tratto.style.height = h + 'px';
+    // ogni tratto ha la sua serie di numeri (legata alla pagina): a ogni apertura è uguale
+    let seme = 7 + i;
+    for (const c of String(pg.id) + (copertina ? 'c' : '')) seme = (seme * 31 + c.charCodeAt(0)) >>> 0;
+    const caso = () => { seme = (seme * 1664525 + 1013904223) >>> 0; return seme / 4294967296; };
+    const tipi = oggettiDellaPagina(vociVisibili(stato, pg).map(v => trovaDrinkIn(stato, v.drink)).filter(Boolean));
+    const quanti = Math.max(4, Math.round((vivace ? 22 : 12) * h / H));
+    const COLONNE = 4, righe = Math.ceil(quanti / COLONNE);
+    const giro = vivace ? 22 : 30;
+    for (let k = 0; k < quanti; k++) {
+      const o = crea('span', 'oggetto');
+      o.innerHTML = OGGETTI_SFONDO[tipi[k % tipi.length]];
+      const lato = caso() < .35 ? 18 + caso() * 10 : 30 + caso() * 24;
+      const col = k % COLONNE, riga = Math.floor(k / COLONNE) % righe;
+      const y = (riga + caso() * .8) / righe;
+      o.style.width = o.style.height = lato.toFixed(0) + 'px';
+      o.style.left = (col * 25 + caso() * 18).toFixed(1) + '%';
+      o.style.top = (y * 100).toFixed(2) + '%';
+      o.style.color = y > cambio && dopo ? testoDi(dopo) : testoDi(copertina ? dopo : p);
+      const v = n => ((caso() - .5) * 2 * n).toFixed(1);
+      o.style.setProperty('--ax', v(giro) + 'vw'); o.style.setProperty('--ay', v(giro) + 'vh');
+      o.style.setProperty('--bx', v(giro) + 'vw'); o.style.setProperty('--by', v(giro) + 'vh');
+      o.style.setProperty('--cx', v(giro) + 'vw'); o.style.setProperty('--cy', v(giro) + 'vh');
+      o.style.setProperty('--r0', v(20) + 'deg'); o.style.setProperty('--r1', v(35) + 'deg'); o.style.setProperty('--r2', v(35) + 'deg');
+      const durata = (vivace ? 18 : 30) + caso() * (vivace ? 12 : 20);
+      o.style.setProperty('--dur', durata.toFixed(1) + 's');
+      o.style.setProperty('--rit', (-caso() * durata).toFixed(1) + 's');
+      o.style.setProperty('--op', vivace ? '.15' : '.14');
+      tratto.appendChild(o);
+    }
+    strato.appendChild(tratto);
+    fine = Math.max(fine, basso);
+  });
+  if (!strato.children.length) { strato = null; return; }
+  strato.style.height = fine + 'px';
+  contenitore.after(strato);
+  // si muovono solo i tratti sullo schermo
+  if ('IntersectionObserver' in window) {
+    osservaStrato = new IntersectionObserver(voci => voci.forEach(v => v.target.classList.toggle('fermo', !v.isIntersecting)));
+    [...strato.children].forEach(t => { t.classList.add('fermo'); osservaStrato.observe(t); });
+  }
+}
+// le misure delle pagine cambiano quando si caricano foto e caratteri: si rifà lo strato
+window.addEventListener('load', () => { if (strato) sfondoContinuo(); });
 
 // Sfondo animato: disegni presi dai drink della pagina (oggettiDellaPagina in menu-dati.js) che vagano piano.
 // Posizioni e percorsi nascono da un numero legato alla pagina: a ogni apertura la pagina è uguale.
@@ -702,7 +796,7 @@ function creaPagina(pg) {
 
   const titolo = titoloPagina(pg).trim();
   // sfondo animato (scelto pagina per pagina): primo elemento, così sta dietro a tutto
-  if (pg.sfondoAnimato === 'leggero' || pg.sfondoAnimato === 'vivace') {
+  if ((pg.sfondoAnimato === 'leggero' || pg.sfondoAnimato === 'vivace') && !(SCORRIMENTO === 'verticale' && !PROVA)) {
     const vociSfondo = PROVA ? pg.voci : vociVisibili(stato, pg);
     p.appendChild(sfondoVivo(pg, vociSfondo.map(v => trovaDrinkIn(stato, v.drink))));
   }
@@ -1445,6 +1539,7 @@ window.addEventListener('resize', () => {
   timerResize = setTimeout(() => {
     timerResize = null;
     applicaPosizioni();
+    sfondoContinuo();
     vaiA(indicePrimaDelResize, false);
     if (PROVA) mostraSelezione();
   }, 150);
